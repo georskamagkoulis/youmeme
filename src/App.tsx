@@ -1,122 +1,82 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { supabase } from './lib/supabase'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+type Status =
+  | { kind: 'loading' }
+  | { kind: 'ok'; userId: string }
+  | { kind: 'error'; message: string; detail: string }
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function friendlyMessage(detail: string): string {
+  const d = detail.toLowerCase()
+  if (d.includes('anonymous')) {
+    return 'Η ανώνυμη σύνδεση είναι κλειστή στο Supabase. Άνοιξε το Authentication → Sign In / Providers και ενεργοποίησε το «Allow anonymous sign-ins».'
+  }
+  if (d.includes('fetch') || d.includes('network')) {
+    return 'Δεν μπόρεσα να φτάσω στο Supabase. Έλεγξε τη σύνδεσή σου στο internet και το VITE_SUPABASE_URL.'
+  }
+  if (d.includes('api key') || d.includes('jwt') || d.includes('invalid')) {
+    return 'Το κλειδί του Supabase δεν έγινε δεκτό. Έλεγξε το VITE_SUPABASE_ANON_KEY.'
+  }
+  return 'Κάτι πήγε στραβά στη σύνδεση. Δοκίμασε ξανά σε λίγο.'
 }
 
-export default App
+async function connect(): Promise<string> {
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+  if (sessionError) throw sessionError
+  if (sessionData.session) return sessionData.session.user.id
+
+  const { data, error } = await supabase.auth.signInAnonymously()
+  if (error) throw error
+  if (!data.user) throw new Error('Δεν επιστράφηκε χρήστης')
+  return data.user.id
+}
+
+export default function App() {
+  const [status, setStatus] = useState<Status>({ kind: 'loading' })
+  const started = useRef(false)
+
+  const run = useCallback(async () => {
+    setStatus({ kind: 'loading' })
+    try {
+      const userId = await connect()
+      setStatus({ kind: 'ok', userId })
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err)
+      setStatus({ kind: 'error', message: friendlyMessage(detail), detail })
+    }
+  }, [])
+
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    void run()
+  }, [run])
+
+  return (
+    <main className="screen">
+      <div className="card" role="status" aria-live="polite">
+        {status.kind === 'loading' && <p className="muted">Συνδέομαι…</p>}
+
+        {status.kind === 'ok' && (
+          <>
+            <h1>Συνδέθηκες ✓</h1>
+            <p className="muted">User id</p>
+            <code className="id">{status.userId}</code>
+          </>
+        )}
+
+        {status.kind === 'error' && (
+          <>
+            <h1>Δεν συνδέθηκες</h1>
+            <p>{status.message}</p>
+            <p className="detail">{status.detail}</p>
+            <button type="button" onClick={() => void run()}>
+              Δοκίμασε ξανά
+            </button>
+          </>
+        )}
+      </div>
+    </main>
+  )
+}
