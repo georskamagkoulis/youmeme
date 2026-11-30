@@ -1,29 +1,39 @@
+/* Design tokens. Dark only: the game is played in dim rooms. */
 :root {
-  --bg: #f7f7f8;
-  --surface: #ffffff;
-  --text: #1a1a1f;
-  --muted: #6b6b76;
-  --border: #e3e3e8;
-  --code-bg: #f0f0f3;
-  --accent: #4f46e5;
+  --bg: #121214;
+  --surface: #1d1d21;
+  --surface-2: #28282e;
+  --border: #34343b;
+  --text: #f6f5f0;
+  --muted: #a3a29b;
+  --accent: #d7ff3c;      /* the one accent color */
+  --on-accent: #121214;
+  --danger: #ff7a6b;
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+
+  --radius: 16px;
+  --radius-sm: 12px;
+  --tap: 48px;
+  --tap-main: 56px;
+
+  --font-display: 'Commissioner Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  color-scheme: dark;
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.45;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111114;
-    --surface: #1b1b20;
-    --text: #ececf1;
-    --muted: #9a9aa6;
-    --border: #2c2c33;
-    --code-bg: #24242b;
-    --accent: #6366f1;
-  }
+  -webkit-tap-highlight-color: transparent;
 }
 
 *,
@@ -32,6 +42,21 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
+  background: var(--bg);
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

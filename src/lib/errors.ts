@@ -1,0 +1,19 @@
+// Turns error codes raised by our database functions into friendly Greek text.
+
+const MESSAGES: Record<string, string> = {
+  room_not_found: 'Δεν βρήκαμε δωμάτιο με αυτόν τον κωδικό. Τσέκαρέ τον ξανά.',
+  room_not_in_lobby: 'Το παιχνίδι σε αυτό το δωμάτιο έχει ήδη ξεκινήσει.',
+  room_full: 'Το δωμάτιο είναι γεμάτο (8/8).',
+  nickname_taken: 'Κάποιος στο δωμάτιο έχει ήδη αυτό το ψευδώνυμο. Διάλεξε άλλο.',
+  invalid_nickname: 'Γράψε ένα ψευδώνυμο έως 20 χαρακτήρες.',
+  already_in_game: 'Είσαι ήδη σε παιχνίδι που τρέχει.',
+  not_authenticated: 'Χάθηκε η σύνδεση. Κάνε ανανέωση της σελίδας.',
+  code_generation_failed: 'Δεν βγήκε κωδικός δωματίου. Δοκίμασε ξανά.',
+}
+
+export function errorMessage(err: unknown): string {
+  const raw = err instanceof Error ? err.message : typeof err === 'object' && err && 'message' in err ? String(err.message) : String(err)
+  if (MESSAGES[raw]) return MESSAGES[raw]
+  if (/fetch|network/i.test(raw)) return 'Δεν φτάνουμε στον server. Τσέκαρε το internet σου.'
+  return 'Κάτι πήγε στραβά. Δοκίμασε ξανά.'
+}

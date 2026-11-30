@@ -1,0 +1,44 @@
+import { supabase } from './supabase'
+import type { Player, Room } from './types'
+
+const ROOM_COLUMNS = 'id, code, host_player_id, phase, round_number, total_rounds, phase_ends_at'
+
+export async function createRoom(nickname: string): Promise<string> {
+  const { data, error } = await supabase.rpc('create_room', { p_nickname: nickname })
+  if (error) throw error
+  return (data as { room_id: string }[])[0].room_id
+}
+
+export async function joinRoom(code: string, nickname: string): Promise<string> {
+  const { data, error } = await supabase.rpc('join_room', { p_code: code, p_nickname: nickname })
+  if (error) throw error
+  return data as string
+}
+
+export async function leaveRoom(): Promise<void> {
+  const { error } = await supabase.rpc('leave_room')
+  if (error) throw error
+}
+
+/** The room the current user is in, or null. RLS only returns rooms we are a member of. */
+export async function getMyRoomId(userId: string): Promise<string | null> {
+  const { data, error } = await supabase.from('players').select('room_id').eq('id', userId).maybeSingle()
+  if (error) throw error
+  return data?.room_id ?? null
+}
+
+export async function fetchRoom(roomId: string): Promise<Room | null> {
+  const { data, error } = await supabase.from('rooms').select(ROOM_COLUMNS).eq('id', roomId).maybeSingle()
+  if (error) throw error
+  return data as Room | null
+}
+
+export async function fetchPlayers(roomId: string): Promise<Player[]> {
+  const { data, error } = await supabase
+    .from('players')
+    .select('id, room_id, nickname, score, is_active, joined_at')
+    .eq('room_id', roomId)
+    .order('joined_at')
+  if (error) throw error
+  return data as Player[]
+}

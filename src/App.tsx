@@ -1,82 +1,81 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { supabase } from './lib/supabase'
+import { Button } from './components/Button'
+import { LoadingScreen } from './components/LoadingScreen'
+import { StatusLine } from './components/StatusLine'
+import { connect } from './lib/auth'
+import { getMyRoomId } from './lib/rooms'
+import { errorMessage } from './lib/errors'
+import { HomeScreen } from './screens/HomeScreen'
+import { LobbyScreen } from './screens/LobbyScreen'
 import './App.css'
 
-type Status =
-  | { kind: 'loading' }
-  | { kind: 'ok'; userId: string }
-  | { kind: 'error'; message: string; detail: string }
+type View =
+  | { kind: 'connecting' }
+  | { kind: 'error'; message: string }
+  | { kind: 'home'; userId: string }
+  | { kind: 'lobby'; userId: string; roomId: string }
 
-function friendlyMessage(detail: string): string {
-  const d = detail.toLowerCase()
-  if (d.includes('anonymous')) {
-    return 'Η ανώνυμη σύνδεση είναι κλειστή στο Supabase. Άνοιξε το Authentication → Sign In / Providers και ενεργοποίησε το «Allow anonymous sign-ins».'
-  }
-  if (d.includes('fetch') || d.includes('network')) {
-    return 'Δεν μπόρεσα να φτάσω στο Supabase. Έλεγξε τη σύνδεσή σου στο internet και το VITE_SUPABASE_URL.'
-  }
-  if (d.includes('api key') || d.includes('jwt') || d.includes('invalid')) {
-    return 'Το κλειδί του Supabase δεν έγινε δεκτό. Έλεγξε το VITE_SUPABASE_ANON_KEY.'
-  }
-  return 'Κάτι πήγε στραβά στη σύνδεση. Δοκίμασε ξανά σε λίγο.'
-}
-
-async function connect(): Promise<string> {
-  const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
-  if (sessionError) throw sessionError
-  if (sessionData.session) return sessionData.session.user.id
-
-  const { data, error } = await supabase.auth.signInAnonymously()
-  if (error) throw error
-  if (!data.user) throw new Error('Δεν επιστράφηκε χρήστης')
-  return data.user.id
+/** Reads ?room=CODE from an invite link once, then removes it from the address bar. */
+function takeInviteCode(): string {
+  const params = new URLSearchParams(window.location.search)
+  const code = params.get('room') ?? ''
+  if (code) window.history.replaceState(null, '', window.location.pathname)
+  return code
 }
 
 export default function App() {
-  const [status, setStatus] = useState<Status>({ kind: 'loading' })
+  const [view, setView] = useState<View>({ kind: 'connecting' })
+  const [inviteCode] = useState(takeInviteCode)
   const started = useRef(false)
 
-  const run = useCallback(async () => {
-    setStatus({ kind: 'loading' })
+  const start = useCallback(async () => {
+    setView({ kind: 'connecting' })
     try {
       const userId = await connect()
-      setStatus({ kind: 'ok', userId })
+      // Refresh / rejoin: if we are already in a room, go straight back to it.
+      const roomId = await getMyRoomId(userId)
+      setView(roomId ? { kind: 'lobby', userId, roomId } : { kind: 'home', userId })
     } catch (err) {
-      const detail = err instanceof Error ? err.message : String(err)
-      setStatus({ kind: 'error', message: friendlyMessage(detail), detail })
+      setView({ kind: 'error', message: errorMessage(err) })
     }
   }, [])
 
   useEffect(() => {
-    if (started.current) return
+    if (started.current) return // React StrictMode runs effects twice in dev
     started.current = true
-    void run()
-  }, [run])
+    void start()
+  }, [start])
 
-  return (
-    <main className="screen">
-      <div className="card" role="status" aria-live="polite">
-        {status.kind === 'loading' && <p className="muted">Συνδέομαι…</p>}
+  const userId = view.kind === 'home' || view.kind === 'lobby' ? view.userId : null
+  const goHome = useCallback(() => {
+    if (userId) setView({ kind: 'home', userId })
+  }, [userId])
 
-        {status.kind === 'ok' && (
-          <>
-            <h1>Συνδέθηκες ✓</h1>
-            <p className="muted">User id</p>
-            <code className="id">{status.userId}</code>
-          </>
-        )}
-
-        {status.kind === 'error' && (
-          <>
-            <h1>Δεν συνδέθηκες</h1>
-            <p>{status.message}</p>
-            <p className="detail">{status.detail}</p>
-            <button type="button" onClick={() => void run()}>
-              Δοκίμασε ξανά
-            </button>
-          </>
-        )}
-      </div>
-    </main>
-  )
+  switch (view.kind) {
+    case 'connecting':
+      return <LoadingScreen message="Συνδεόμαστε…" />
+    case 'error':
+      return (
+        <div className="screen">
+          <StatusLine>Δεν συνδεθήκαμε</StatusLine>
+          <div className="screen-body">
+            <p className="form-error" role="alert">
+              {view.message}
+            </p>
+          </div>
+          <div className="action-bar">
+            <Button onClick={() => void start()}>Δοκίμασε ξανά</Button>
+          </div>
+        </div>
+      )
+    case 'home':
+      return (
+        <HomeScreen
+          initialCode={inviteCode}
+          onEnterRoom={(roomId) => setView({ kind: 'lobby', userId: view.userId, roomId })}
+        />
+      )
+    case 'lobby':
+      return <LobbyScreen roomId={view.roomId} userId={view.userId} onLeft={goHome} />
+  }
 }

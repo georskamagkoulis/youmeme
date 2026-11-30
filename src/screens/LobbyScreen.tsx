@@ -1,0 +1,184 @@
+import { useEffect, useRef, useState } from 'react'
+import { Button } from '../components/Button'
+import { LoadingScreen } from '../components/LoadingScreen'
+import { PlayerChip } from '../components/PlayerChip'
+import { StatusLine } from '../components/StatusLine'
+import { useLobby } from '../hooks/useLobby'
+import { leaveRoom } from '../lib/rooms'
+import { errorMessage } from '../lib/errors'
+import { MAX_PLAYERS, MIN_PLAYERS } from '../lib/types'
+
+interface Props {
+  roomId: string
+  userId: string
+  onLeft: () => void
+}
+
+function inviteLink(code: string): string {
+  return `${window.location.origin}${window.location.pathname}?room=${code}`
+}
+
+/** The Clipboard API needs https; on the local dev server (http) fall back to execCommand. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    const area = document.createElement('textarea')
+    area.value = text
+    area.setAttribute('readonly', '')
+    area.style.position = 'fixed'
+    area.style.opacity = '0'
+    document.body.appendChild(area)
+    area.select()
+    const ok = document.execCommand('copy')
+    area.remove()
+    return ok
+  }
+}
+
+export function LobbyScreen({ roomId, userId, onLeft }: Props) {
+  const { state, reload } = useLobby(roomId)
+  const [shareResult, setShareResult] = useState<'copied' | 'failed' | null>(null)
+  const [confirmLeave, setConfirmLeave] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null) // error, e.g. leaving failed
+  const [info, setInfo] = useState<string | null>(null) // neutral message
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+
+  useEffect(() => {
+    const pending = timers.current
+    return () => pending.forEach(clearTimeout)
+  }, [])
+
+  // Room deleted, or we are no longer a member: go back home.
+  useEffect(() => {
+    if (state.status === 'gone') onLeft()
+  }, [state.status, onLeft])
+
+  function later(fn: () => void, ms: number) {
+    timers.current.push(setTimeout(fn, ms))
+  }
+
+  if (state.status === 'loading' || state.status === 'gone') {
+    return <LoadingScreen message="Μπαίνουμε στο δωμάτιο…" />
+  }
+
+  if (state.status === 'error') {
+    return (
+      <div className="screen">
+        <StatusLine>Κάτι κόλλησε</StatusLine>
+        <div className="screen-body">
+          <p className="form-error" role="alert">
+            {state.message}
+          </p>
+        </div>
+        <div className="action-bar">
+          <Button onClick={() => void reload()}>Δοκίμασε ξανά</Button>
+        </div>
+      </div>
+    )
+  }
+
+  const { room, players } = state
+  const isHost = room.host_player_id === userId
+  const count = players.length
+  const enough = count >= MIN_PLAYERS
+  const emptySeats = Math.max(0, MIN_PLAYERS - count)
+
+  let status: string
+  if (!enough) status = `Περιμένουμε παίκτες (${count}/${MIN_PLAYERS})`
+  else if (isHost) status = `Όλοι μέσα; Ξεκίνα! (${count}/${MAX_PLAYERS})`
+  else status = `Περιμένουμε τον host να ξεκινήσει (${count}/${MAX_PLAYERS})`
+
+  async function share() {
+    const url = inviteLink(room.code)
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'YouMeme', text: `Μπες στο δωμάτιο ${room.code}`, url })
+        return
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return // user closed the share sheet
+      }
+    }
+    setShareResult((await copyText(url)) ? 'copied' : 'failed')
+    later(() => setShareResult(null), 2500)
+  }
+
+  async function leave() {
+    // First tap asks, second tap (within 3 seconds) leaves. No popup.
+    if (!confirmLeave) {
+      setConfirmLeave(true)
+      later(() => setConfirmLeave(false), 3000)
+      return
+    }
+    setLeaving(true)
+    try {
+      await leaveRoom()
+      onLeft()
+    } catch (err) {
+      setNotice(errorMessage(err))
+      setLeaving(false)
+    }
+  }
+
+  return (
+    <div className="screen">
+      <StatusLine>{status}</StatusLine>
+
+      <div className="screen-body">
+        <section className="code-box" aria-label="Κωδικός δωματίου">
+          <span className="field-label">Κωδικός δωματίου</span>
+          <span className="room-code">{room.code}</span>
+          <Button variant="secondary" className="btn-small" onClick={() => void share()}>
+            {shareResult === 'copied'
+              ? 'Αντιγράφηκε ✓'
+              : shareResult === 'failed'
+                ? 'Πες τους τον κωδικό'
+                : 'Κοινοποίησε link'}
+          </Button>
+        </section>
+
+        <ul className="chip-grid" aria-label="Παίκτες">
+          {players.map((p) => (
+            <PlayerChip
+              key={p.id}
+              nickname={p.nickname}
+              isHost={p.id === room.host_player_id}
+              isMe={p.id === userId}
+            />
+          ))}
+          {Array.from({ length: emptySeats }, (_, i) => (
+            <PlayerChip key={`empty-${i}`} />
+          ))}
+        </ul>
+
+        {notice && (
+          <p className="form-error" role="alert">
+            {notice}
+          </p>
+        )}
+      </div>
+
+      <div className="action-bar">
+        {isHost && (
+          <>
+            <Button disabled={!enough} onClick={() => setInfo('Το ξεκίνημα έρχεται στο επόμενο βήμα.')}>
+              Ξεκίνα το παιχνίδι
+            </Button>
+            {!enough && <p className="action-hint">Χρειαζόμαστε τουλάχιστον {MIN_PLAYERS}</p>}
+            {enough && info && <p className="action-hint">{info}</p>}
+          </>
+        )}
+        <Button
+          variant="ghost"
+          className={confirmLeave ? 'btn-danger' : ''}
+          pending={leaving}
+          onClick={() => void leave()}
+        >
+          {confirmLeave ? 'Σίγουρα; Πάτα ξανά' : 'Φύγε από το δωμάτιο'}
+        </Button>
+      </div>
+    </div>
+  )
+}

@@ -1,60 +1,304 @@
+/* ---------- Screen layout: status line on top, content, actions at the bottom ---------- */
 .screen {
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding:
+    calc(var(--space-3) + env(safe-area-inset-top))
+    calc(var(--space-3) + env(safe-area-inset-right))
+    calc(var(--space-3) + env(safe-area-inset-bottom))
+    calc(var(--space-3) + env(safe-area-inset-left));
 }
 
-.card {
-  width: 100%;
-  max-width: 420px;
-  padding: 28px 24px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+.status-line {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
   background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
   text-align: center;
 }
 
-.card h1 {
-  margin: 0 0 16px;
-  font-size: 1.5rem;
+.screen-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  justify-content: center;
 }
 
-.card p {
-  margin: 0 0 12px;
+.action-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
 }
 
-.muted {
+.action-hint {
+  margin: 0;
   color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
 }
 
-.id {
+/* ---------- Logo ---------- */
+.logo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.75rem, 14vw, 3.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-align: center;
+}
+
+.logo::after {
+  content: '';
   display: block;
-  padding: 10px;
-  border-radius: 8px;
-  background: var(--code-bg);
-  font-size: 0.85rem;
-  word-break: break-all;
-}
-
-.detail {
-  font-size: 0.8rem;
-  color: var(--muted);
-  word-break: break-word;
-}
-
-.card button {
-  margin-top: 8px;
-  padding: 10px 18px;
-  border: 0;
-  border-radius: 8px;
+  width: 64px;
+  height: 8px;
+  margin: var(--space-3) auto 0;
+  border-radius: 4px;
   background: var(--accent);
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
+  transform: rotate(-3deg);
 }
 
-.card button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 120ms var(--ease),
+    background-color 150ms var(--ease),
+    opacity 150ms var(--ease);
+  touch-action: manipulation;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  min-height: var(--tap-main);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  box-shadow: 0 4px 0 #8fae1c;
+}
+
+.btn-primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 #8fae1c;
+  transform: translateY(3px);
+}
+
+.btn-primary:disabled {
+  background: var(--surface-2);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.btn-primary[aria-busy='true'] {
+  opacity: 0.75;
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.btn-ghost:active:not(:disabled) {
+  background: var(--surface);
+}
+
+.btn-small {
+  width: auto;
+  font-size: 0.95rem;
+}
+
+/* ---------- Form fields ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field-label {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.field-hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.input {
+  min-height: var(--tap-main);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.1rem; /* >= 16px so iOS does not zoom in */
+  transition: border-color 150ms var(--ease);
+}
+
+.input::placeholder {
+  color: #6c6b66;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.input-code {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.form-error {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: rgb(255 122 107 / 0.12);
+  color: var(--danger);
+  font-size: 0.95rem;
+}
+
+/* ---------- Lobby: room code ---------- */
+.code-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.room-code {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(3rem, 17vw, 4.25rem);
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+
+/* ---------- Lobby: players ---------- */
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-weight: 700;
+  animation: chip-in 280ms var(--ease);
+}
+
+.chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip-me {
+  border-color: var(--accent);
+}
+
+.chip-tag {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.chip-empty {
+  justify-content: center;
+  border: 2px dashed var(--border);
+  background: transparent;
+  color: var(--muted);
+  animation: none;
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- Loading screens: never a blank screen ---------- */
+.logo-pulse {
+  animation: pulse 1.2s var(--ease) infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.btn-ghost.btn-danger {
+  color: var(--danger);
 }

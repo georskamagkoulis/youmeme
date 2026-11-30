@@ -1,0 +1,25 @@
+// Mirrors the rows of the database tables (see supabase/migrations).
+
+export type Phase = 'lobby' | 'choose' | 'vote' | 'results' | 'finished'
+
+export interface Room {
+  id: string
+  code: string
+  host_player_id: string
+  phase: Phase
+  round_number: number
+  total_rounds: number
+  phase_ends_at: string | null
+}
+
+export interface Player {
+  id: string
+  room_id: string
+  nickname: string
+  score: number
+  is_active: boolean
+  joined_at: string
+}
+
+export const MIN_PLAYERS = 3
+export const MAX_PLAYERS = 8
