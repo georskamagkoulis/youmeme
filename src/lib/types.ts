@@ -9,6 +9,7 @@ export interface Room {
   phase: Phase
   round_number: number
   total_rounds: number
+  current_situation_id: number | null
   phase_ends_at: string | null
 }
 

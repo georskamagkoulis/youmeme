@@ -9,6 +9,11 @@ const MESSAGES: Record<string, string> = {
   already_in_game: 'Είσαι ήδη σε παιχνίδι που τρέχει.',
   not_authenticated: 'Χάθηκε η σύνδεση. Κάνε ανανέωση της σελίδας.',
   code_generation_failed: 'Δεν βγήκε κωδικός δωματίου. Δοκίμασε ξανά.',
+  not_host: 'Μόνο ο host μπορεί να το κάνει αυτό.',
+  wrong_phase: 'Το παιχνίδι έχει ήδη προχωρήσει. Κάνε ανανέωση.',
+  not_enough_players: 'Χρειαζόμαστε τουλάχιστον 3 ενεργούς παίκτες.',
+  invalid_rounds: 'Οι γύροι πρέπει να είναι από 5 έως 10.',
+  deck_empty: 'Τελείωσαν οι κάρτες της τράπουλας.',
 }
 
 export function errorMessage(err: unknown): string {

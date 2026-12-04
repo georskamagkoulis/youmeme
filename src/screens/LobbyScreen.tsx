@@ -5,6 +5,8 @@ import { PlayerChip } from '../components/PlayerChip'
 import { StatusLine } from '../components/StatusLine'
 import { useLobby } from '../hooks/useLobby'
 import { leaveRoom } from '../lib/rooms'
+import { startGame } from '../lib/game'
+import { ChooseScreen } from './ChooseScreen'
 import { errorMessage } from '../lib/errors'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../lib/types'
 
@@ -43,7 +45,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [notice, setNotice] = useState<string | null>(null) // error, e.g. leaving failed
-  const [info, setInfo] = useState<string | null>(null) // neutral message
+  const [starting, setStarting] = useState(false)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
   useEffect(() => {
@@ -81,6 +83,9 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   }
 
   const { room, players } = state
+
+  // The game started (for everyone at once, via Realtime): show the choose screen.
+  if (room.phase === 'choose') return <ChooseScreen room={room} />
   const isHost = room.host_player_id === userId
   const count = players.length
   const enough = count >= MIN_PLAYERS
@@ -103,6 +108,18 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
     }
     setShareResult((await copyText(url)) ? 'copied' : 'failed')
     later(() => setShareResult(null), 2500)
+  }
+
+  async function start() {
+    setStarting(true)
+    setNotice(null)
+    try {
+      await startGame()
+      // No navigation here: the room update arrives via Realtime and switches the screen.
+    } catch (err) {
+      setNotice(errorMessage(err))
+      setStarting(false)
+    }
   }
 
   async function leave() {
@@ -163,11 +180,10 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
       <div className="action-bar">
         {isHost && (
           <>
-            <Button disabled={!enough} onClick={() => setInfo('Το ξεκίνημα έρχεται στο επόμενο βήμα.')}>
+            <Button disabled={!enough} pending={starting} onClick={() => void start()}>
               Ξεκίνα το παιχνίδι
             </Button>
             {!enough && <p className="action-hint">Χρειαζόμαστε τουλάχιστον {MIN_PLAYERS}</p>}
-            {enough && info && <p className="action-hint">{info}</p>}
           </>
         )}
         <Button
