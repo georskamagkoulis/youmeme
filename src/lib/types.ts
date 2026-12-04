@@ -21,5 +21,20 @@ export interface Player {
   joined_at: string
 }
 
+export interface MemeCard {
+  id: number
+  text: string
+  image_url: string | null
+}
+
+/** One row of the `hands` table. RLS only ever returns the current user's own rows. */
+export interface HandCard {
+  room_id: string
+  player_id: string
+  card_id: number
+  used: boolean
+  dealt_round: number
+}
+
 export const MIN_PLAYERS = 3
 export const MAX_PLAYERS = 8
