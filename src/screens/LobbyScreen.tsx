@@ -7,6 +7,8 @@ import { useLobby } from '../hooks/useLobby'
 import { leaveRoom } from '../lib/rooms'
 import { startGame } from '../lib/game'
 import { ChooseScreen } from './ChooseScreen'
+import { ResultsScreen } from './ResultsScreen'
+import { VoteScreen } from './VoteScreen'
 import { errorMessage } from '../lib/errors'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../lib/types'
 
@@ -86,8 +88,8 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
 
   // The game started (for everyone at once, via Realtime): show the choose screen.
   if (room.phase === 'choose') return <ChooseScreen room={room} />
-  // Temporary until the vote screen exists.
-  if (room.phase === 'vote') return <LoadingScreen message="Ώρα για ψήφο! (η οθόνη έρχεται στο επόμενο βήμα)" />
+  if (room.phase === 'vote') return <VoteScreen room={room} />
+  if (room.phase === 'results') return <ResultsScreen room={room} players={players} userId={userId} />
   const isHost = room.host_player_id === userId
   const count = players.length
   const enough = count >= MIN_PLAYERS

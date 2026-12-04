@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { StatusLine } from '../components/StatusLine'
+import { Timer } from '../components/Timer'
+import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
 import { useCountdown } from '../hooks/useCountdown'
-import { advanceIfExpired, fetchMyHand, fetchMySubmission, fetchSituation, submitCard } from '../lib/game'
+import { fetchMyHand, fetchMySubmission, fetchSituation, submitCard } from '../lib/game'
 import { errorMessage } from '../lib/errors'
 import type { MemeCard, Room } from '../lib/types'
 
 const CHOOSE_SECONDS = 45
-const URGENT_SECONDS = 5
-const EXPIRE_RETRY_MS = 2000
 
 type Load =
   | { status: 'loading' }
@@ -43,17 +43,8 @@ export function ChooseScreen({ room }: { room: Room }) {
     }
   }, [room.id, room.round_number, room.current_situation_id, attempt])
 
-  // Timer at 0: ask the server to move on. If our clock runs a bit ahead of the
-  // server's, it answers false, so keep asking until the phase changes
-  // (then this screen unmounts and the interval is cleared).
   const expired = secondsLeft === 0 && room.phase_ends_at !== null
-  useEffect(() => {
-    if (!expired) return
-    const tryAdvance = () => void advanceIfExpired().catch(() => {}) // a network hiccup: just retry
-    tryAdvance()
-    const id = setInterval(tryAdvance, EXPIRE_RETRY_MS)
-    return () => clearInterval(id)
-  }, [expired])
+  useAdvanceOnExpire(expired)
 
   if (load.status === 'loading') {
     return <LoadingScreen message="Μοιράζουμε τις κάρτες…" />
@@ -100,9 +91,6 @@ export function ChooseScreen({ room }: { room: Room }) {
     }
   }
 
-  const urgent = secondsLeft <= URGENT_SECONDS
-  const progress = Math.min(1, secondsLeft / CHOOSE_SECONDS)
-
   let status: string
   if (submitted) status = 'Στάλθηκε! Περιμένουμε τους άλλους…'
   else if (expired) status = 'Τέλος χρόνου!'
@@ -114,14 +102,7 @@ export function ChooseScreen({ room }: { room: Room }) {
         Γύρος {room.round_number}/{room.total_rounds} · {status}
       </StatusLine>
 
-      <div
-        className={`timer ${urgent ? 'timer-urgent' : ''}`}
-        role="timer"
-        aria-label={`Απομένουν ${secondsLeft} δευτερόλεπτα`}
-      >
-        <div className="timer-bar" style={{ transform: `scaleX(${progress})` }} />
-        <span className="timer-text">{secondsLeft}″</span>
-      </div>
+      <Timer secondsLeft={secondsLeft} totalSeconds={CHOOSE_SECONDS} />
 
       <div className="screen-body">
         <p className="situation">{situation}</p>

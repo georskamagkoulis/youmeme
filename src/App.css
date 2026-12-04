@@ -431,3 +431,115 @@ button.meme-card:disabled {
     transform: none;
   }
 }
+
+/* ---------- Vote phase ---------- */
+.situation-small {
+  font-size: clamp(1.1rem, 5vw, 1.4rem);
+}
+
+/* Up to 8 cards must fit without scrolling: 2 compact columns. */
+.vote-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vote-list > li {
+  display: flex;
+}
+
+.vote-card {
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  min-height: 96px;
+  padding: var(--space-3) var(--space-2);
+  font-size: 1.05rem;
+}
+
+.vote-card-mine:disabled {
+  border-style: dashed;
+}
+
+.vote-tag {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ---------- Results phase ---------- */
+.screen-body-top {
+  justify-content: flex-start;
+}
+
+.result-list,
+.score-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  padding: var(--space-3);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  animation: chip-in 280ms var(--ease);
+}
+
+.result-winner {
+  border-color: var(--accent);
+}
+
+.result-text {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.result-meta {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.result-winner .result-votes {
+  color: var(--accent);
+}
+
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-weight: 700;
+}
+
+.score-me {
+  outline: 2px solid var(--accent);
+}
+
+.score-points {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-row {
+    animation: none;
+  }
+}

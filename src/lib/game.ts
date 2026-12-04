@@ -52,3 +52,54 @@ export async function advanceIfExpired(): Promise<boolean> {
   if (error) throw error
   return data as boolean
 }
+
+/** A card shown in the vote phase. Anonymous: the owner is not included. */
+export interface VoteOption {
+  submissionId: string
+  cardId: number
+  text: string
+}
+
+/**
+ * This round's submitted cards. RLS only returns them once the round is in
+ * the vote phase, and the player_id column is never readable by clients.
+ */
+export async function fetchVoteOptions(roomId: string, round: number): Promise<VoteOption[]> {
+  const { data, error } = await supabase
+    .from('submissions')
+    .select('id, card_id, meme_cards (text)')
+    .eq('room_id', roomId)
+    .eq('round_number', round)
+    .order('card_id')
+  if (error) throw error
+  const rows = data as unknown as { id: string; card_id: number; meme_cards: { text: string } }[]
+  return rows.map((r) => ({ submissionId: r.id, cardId: r.card_id, text: r.meme_cards.text }))
+}
+
+export async function castVote(submissionId: string): Promise<void> {
+  const { error } = await supabase.rpc('cast_vote', { p_submission_id: submissionId })
+  if (error) throw error
+}
+
+/** The submission I voted for this round, or null. Needed after a refresh. */
+export async function fetchMyVote(): Promise<string | null> {
+  const { data, error } = await supabase.rpc('my_vote')
+  if (error) throw error
+  return (data as string | null) ?? null
+}
+
+export interface RoundResult {
+  submission_id: string
+  card_text: string
+  nickname: string
+  votes: number
+  is_winner: boolean
+  is_mine: boolean
+}
+
+/** Owners and vote counts. The server only answers after voting has ended. */
+export async function fetchRoundResults(): Promise<RoundResult[]> {
+  const { data, error } = await supabase.rpc('round_results')
+  if (error) throw error
+  return data as RoundResult[]
+}

@@ -1,0 +1,165 @@
+import { useEffect, useState } from 'react'
+import { Button } from '../components/Button'
+import { LoadingScreen } from '../components/LoadingScreen'
+import { StatusLine } from '../components/StatusLine'
+import { Timer } from '../components/Timer'
+import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
+import { useCountdown } from '../hooks/useCountdown'
+import { castVote, fetchMySubmission, fetchMyVote, fetchSituation, fetchVoteOptions } from '../lib/game'
+import type { VoteOption } from '../lib/game'
+import { errorMessage } from '../lib/errors'
+import type { Room } from '../lib/types'
+
+const VOTE_SECONDS = 30
+
+type Load =
+  | { status: 'loading' }
+  | {
+      status: 'ready'
+      situation: string
+      options: VoteOption[]
+      myCardId: number | null // my own card: shown but not votable
+      votedFor: string | null // submission id I voted for
+    }
+  | { status: 'error'; message: string }
+
+export function VoteScreen({ room }: { room: Room }) {
+  const [load, setLoad] = useState<Load>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [sending, setSending] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
+  const secondsLeft = useCountdown(room.phase_ends_at)
+  const expired = secondsLeft === 0 && room.phase_ends_at !== null
+  useAdvanceOnExpire(expired)
+
+  useEffect(() => {
+    let cancelled = false
+    const situationId = room.current_situation_id
+    if (situationId === null) return
+
+    Promise.all([
+      fetchSituation(situationId),
+      fetchVoteOptions(room.id, room.round_number),
+      fetchMySubmission(),
+      fetchMyVote(),
+    ])
+      .then(([situation, options, mine, votedFor]) => {
+        if (!cancelled) setLoad({ status: 'ready', situation, options, myCardId: mine?.id ?? null, votedFor })
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setLoad({ status: 'error', message: errorMessage(err) })
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [room.id, room.round_number, room.current_situation_id, attempt])
+
+  if (load.status === 'loading') {
+    return <LoadingScreen message="Ανακατεύουμε τις κάρτες…" />
+  }
+
+  if (load.status === 'error') {
+    return (
+      <div className="screen">
+        <StatusLine>Κάτι κόλλησε</StatusLine>
+        <div className="screen-body">
+          <p className="form-error" role="alert">
+            {load.message}
+          </p>
+        </div>
+        <div className="action-bar">
+          <Button
+            onClick={() => {
+              setLoad({ status: 'loading' })
+              setAttempt((n) => n + 1)
+            }}
+          >
+            Δοκίμασε ξανά
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  const current = load
+
+  async function vote() {
+    if (selectedId === null) return
+    setSending(true)
+    setNotice(null)
+    try {
+      await castVote(selectedId)
+      setLoad({ ...current, votedFor: selectedId })
+    } catch (err) {
+      setNotice(errorMessage(err))
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const { situation, options, myCardId, votedFor } = current
+  const locked = votedFor !== null || expired || sending
+
+  let status: string
+  if (votedFor) status = 'Ψήφισες! Περιμένουμε τους άλλους…'
+  else if (expired) status = 'Τέλος χρόνου!'
+  else status = 'Ποιο είναι το πιο αστείο;'
+
+  return (
+    <div className="screen">
+      <StatusLine>
+        Γύρος {room.round_number}/{room.total_rounds} · {status}
+      </StatusLine>
+
+      <Timer secondsLeft={secondsLeft} totalSeconds={VOTE_SECONDS} />
+
+      <div className="screen-body">
+        <p className="situation situation-small">{situation}</p>
+
+        <ul className="vote-list" aria-label="Κάρτες για ψήφο">
+          {options.map((o) => {
+            const mine = o.cardId === myCardId
+            const chosen = o.submissionId === (votedFor ?? selectedId)
+            return (
+              <li key={o.submissionId}>
+                <button
+                  type="button"
+                  className={`meme-card vote-card ${chosen ? 'meme-card-selected' : ''} ${mine ? 'vote-card-mine' : ''}`}
+                  aria-pressed={chosen}
+                  disabled={mine || locked}
+                  onClick={() => {
+                    navigator.vibrate?.(10)
+                    setSelectedId(o.submissionId)
+                  }}
+                >
+                  <span>{o.text}</span>
+                  {mine && <span className="vote-tag">Η δική σου</span>}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+
+        {notice && (
+          <p className="form-error" role="alert">
+            {notice}
+          </p>
+        )}
+      </div>
+
+      <div className="action-bar">
+        {votedFor ? (
+          <p className="action-hint">Τα αποτελέσματα βγαίνουν μόλις ψηφίσουν όλοι.</p>
+        ) : expired ? (
+          <p className="action-hint">Δεν πρόλαβες, αυτή τη φορά χωρίς ψήφο.</p>
+        ) : (
+          <Button disabled={selectedId === null} pending={sending} onClick={() => void vote()}>
+            Ψήφισε
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
