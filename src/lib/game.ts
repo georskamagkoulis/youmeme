@@ -29,3 +29,26 @@ export async function fetchSituation(id: number): Promise<string> {
   if (error) throw error
   return (data as { text: string }).text
 }
+
+/** Play one card from my hand in the current round. */
+export async function submitCard(cardId: number): Promise<void> {
+  const { error } = await supabase.rpc('submit_card', { p_card_id: cardId })
+  if (error) throw error
+}
+
+/** The card I already played this round, or null. Needed after a refresh. */
+export async function fetchMySubmission(): Promise<MemeCard | null> {
+  const { data, error } = await supabase.rpc('my_submission')
+  if (error) throw error
+  return (data as MemeCard[])[0] ?? null
+}
+
+/**
+ * Called when my timer reaches 0. The server checks the time with its own
+ * clock, so calling too early is harmless: it just returns false.
+ */
+export async function advanceIfExpired(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('advance_if_expired')
+  if (error) throw error
+  return data as boolean
+}

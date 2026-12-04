@@ -14,6 +14,9 @@ const MESSAGES: Record<string, string> = {
   not_enough_players: 'Χρειαζόμαστε τουλάχιστον 3 ενεργούς παίκτες.',
   invalid_rounds: 'Οι γύροι πρέπει να είναι από 5 έως 10.',
   deck_empty: 'Τελείωσαν οι κάρτες της τράπουλας.',
+  time_up: 'Τέλος χρόνου! Θα σου μπει μια τυχαία κάρτα.',
+  already_submitted: 'Έχεις ήδη στείλει κάρτα σε αυτόν τον γύρο.',
+  card_not_in_hand: 'Αυτή η κάρτα δεν είναι πια στο χέρι σου.',
 }
 
 export function errorMessage(err: unknown): string {

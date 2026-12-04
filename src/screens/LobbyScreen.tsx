@@ -86,6 +86,8 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
 
   // The game started (for everyone at once, via Realtime): show the choose screen.
   if (room.phase === 'choose') return <ChooseScreen room={room} />
+  // Temporary until the vote screen exists.
+  if (room.phase === 'vote') return <LoadingScreen message="Ώρα για ψήφο! (η οθόνη έρχεται στο επόμενο βήμα)" />
   const isHost = room.host_player_id === userId
   const count = players.length
   const enough = count >= MIN_PLAYERS
