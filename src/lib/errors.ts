@@ -6,7 +6,7 @@ const MESSAGES: Record<string, string> = {
   room_full: 'Το δωμάτιο είναι γεμάτο (8/8).',
   nickname_taken: 'Κάποιος στο δωμάτιο έχει ήδη αυτό το ψευδώνυμο. Διάλεξε άλλο.',
   invalid_nickname: 'Γράψε ένα ψευδώνυμο έως 20 χαρακτήρες.',
-  already_in_game: 'Είσαι ήδη σε παιχνίδι που τρέχει.',
+  already_in_game: 'Το παιχνίδι τρέχει. Μπορείς να φύγεις όταν τελειώσει ή αν μπει σε παύση.',
   not_authenticated: 'Χάθηκε η σύνδεση. Κάνε ανανέωση της σελίδας.',
   code_generation_failed: 'Δεν βγήκε κωδικός δωματίου. Δοκίμασε ξανά.',
   not_host: 'Μόνο ο host μπορεί να το κάνει αυτό.',
@@ -20,6 +20,7 @@ const MESSAGES: Record<string, string> = {
   invalid_submission: 'Αυτή η κάρτα δεν είναι από αυτόν τον γύρο.',
   cannot_vote_own: 'Δεν ψηφίζεις τη δική σου κάρτα, πονηρέ.',
   already_voted: 'Έχεις ήδη ψηφίσει σε αυτόν τον γύρο.',
+  paused: 'Το παιχνίδι είναι σε παύση μέχρι να ξαναμπούν παίκτες.',
 }
 
 export function errorMessage(err: unknown): string {

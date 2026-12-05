@@ -1,7 +1,7 @@
 import { supabase } from './supabase'
 import type { Player, Room } from './types'
 
-const ROOM_COLUMNS = 'id, code, host_player_id, phase, round_number, total_rounds, current_situation_id, phase_ends_at'
+const ROOM_COLUMNS = 'id, code, host_player_id, phase, round_number, total_rounds, current_situation_id, phase_ends_at, paused_seconds'
 
 export async function createRoom(nickname: string): Promise<string> {
   const { data, error } = await supabase.rpc('create_room', { p_nickname: nickname })

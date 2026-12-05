@@ -115,3 +115,15 @@ export async function playAgain(): Promise<void> {
   const { error } = await supabase.rpc('play_again')
   if (error) throw error
 }
+
+/** "I am still here." Called every 10 seconds by useHeartbeat. */
+export async function sendHeartbeat(): Promise<void> {
+  const { error } = await supabase.rpc('heartbeat')
+  if (error) throw error
+}
+
+/** Host only, while paused: give up waiting and show the final scores. */
+export async function endPausedGame(): Promise<void> {
+  const { error } = await supabase.rpc('end_paused_game')
+  if (error) throw error
+}

@@ -11,6 +11,7 @@ export interface Room {
   total_rounds: number
   current_situation_id: number | null
   phase_ends_at: string | null
+  paused_seconds: number | null // not null = paused (fewer than 3 active players)
 }
 
 export interface Player {

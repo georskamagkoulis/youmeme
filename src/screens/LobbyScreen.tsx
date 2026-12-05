@@ -3,11 +3,13 @@ import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { PlayerChip } from '../components/PlayerChip'
 import { StatusLine } from '../components/StatusLine'
+import { useHeartbeat } from '../hooks/useHeartbeat'
 import { useLobby } from '../hooks/useLobby'
 import { leaveRoom } from '../lib/rooms'
 import { startGame } from '../lib/game'
 import { ChooseScreen } from './ChooseScreen'
 import { FinishedScreen } from './FinishedScreen'
+import { PausedScreen } from './PausedScreen'
 import { ResultsScreen } from './ResultsScreen'
 import { VoteScreen } from './VoteScreen'
 import { errorMessage } from '../lib/errors'
@@ -44,6 +46,7 @@ async function copyText(text: string): Promise<boolean> {
 
 export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const { state, reload } = useLobby(roomId)
+  useHeartbeat(roomId) // in every phase, so the server knows who is still here
   const [shareResult, setShareResult] = useState<'copied' | 'failed' | null>(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [leaving, setLeaving] = useState(false)
@@ -88,14 +91,16 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const { room, players } = state
 
   // The game started (for everyone at once, via Realtime): show the choose screen.
+  // Fewer than 3 connected during a game: everyone sees the pause screen.
+  if (room.paused_seconds !== null) return <PausedScreen room={room} players={players} userId={userId} onLeft={onLeft} />
   if (room.phase === 'choose') return <ChooseScreen room={room} />
   if (room.phase === 'vote') return <VoteScreen room={room} />
   if (room.phase === 'results') return <ResultsScreen room={room} players={players} userId={userId} />
   if (room.phase === 'finished') return <FinishedScreen room={room} players={players} userId={userId} onLeft={onLeft} />
   const isHost = room.host_player_id === userId
-  const count = players.length
+  const count = players.filter((p) => p.is_active).length // the server only counts connected players
   const enough = count >= MIN_PLAYERS
-  const emptySeats = Math.max(0, MIN_PLAYERS - count)
+  const emptySeats = Math.max(0, MIN_PLAYERS - players.length)
 
   let status: string
   if (!enough) status = `Περιμένουμε παίκτες (${count}/${MIN_PLAYERS})`
@@ -169,6 +174,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
               nickname={p.nickname}
               isHost={p.id === room.host_player_id}
               isMe={p.id === userId}
+              inactive={!p.is_active}
             />
           ))}
           {Array.from({ length: emptySeats }, (_, i) => (

@@ -566,3 +566,10 @@ button.meme-card:disabled {
   color: var(--accent);
   overflow-wrap: anywhere;
 }
+
+/* ---------- Disconnected players ---------- */
+.chip-inactive {
+  opacity: 0.45;
+  border-style: dashed;
+  border-color: var(--border);
+}
