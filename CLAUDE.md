@@ -42,6 +42,7 @@ Greek multiplayer party game for 3-8 friends in the same room. Each player joins
 - vote -> results: all players voted OR timer ends.
 - results -> choose: host or auto after 8 seconds, if rounds remain.
 - results -> finished: last round done.
+- finished -> lobby: host taps "play again" (scores, hands, submissions, votes cleared).
 - Disconnected players are marked inactive, not removed. Game continues if >= 3 active players remain; otherwise pause and wait.
 
 ## Data model (draft, adjust with migrations)

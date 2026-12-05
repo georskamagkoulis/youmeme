@@ -7,6 +7,7 @@ import { useLobby } from '../hooks/useLobby'
 import { leaveRoom } from '../lib/rooms'
 import { startGame } from '../lib/game'
 import { ChooseScreen } from './ChooseScreen'
+import { FinishedScreen } from './FinishedScreen'
 import { ResultsScreen } from './ResultsScreen'
 import { VoteScreen } from './VoteScreen'
 import { errorMessage } from '../lib/errors'
@@ -90,6 +91,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   if (room.phase === 'choose') return <ChooseScreen room={room} />
   if (room.phase === 'vote') return <VoteScreen room={room} />
   if (room.phase === 'results') return <ResultsScreen room={room} players={players} userId={userId} />
+  if (room.phase === 'finished') return <FinishedScreen room={room} players={players} userId={userId} onLeft={onLeft} />
   const isHost = room.host_player_id === userId
   const count = players.length
   const enough = count >= MIN_PLAYERS

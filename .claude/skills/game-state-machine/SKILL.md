@@ -14,6 +14,7 @@ description: Phases and allowed transitions of a YouMeme game. Use when touching
 | vote | results | everyone voted, or the 30s timer ends |
 | results | choose | auto after 8s (or host taps), if rounds remain |
 | results | finished | last round done |
+| finished | lobby | host taps "play again" (everything from the last game cleared) |
 
 ## Rules
 - The phase and `phase_ends_at` live in the `rooms` table. Clients only display them.

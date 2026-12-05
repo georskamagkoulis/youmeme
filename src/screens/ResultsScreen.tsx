@@ -2,10 +2,15 @@ import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { StatusLine } from '../components/StatusLine'
-import { fetchRoundResults } from '../lib/game'
+import { Timer } from '../components/Timer'
+import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
+import { useCountdown } from '../hooks/useCountdown'
+import { fetchRoundResults, nextRound } from '../lib/game'
 import type { RoundResult } from '../lib/game'
 import { errorMessage } from '../lib/errors'
 import type { Player, Room } from '../lib/types'
+
+const RESULTS_SECONDS = 8
 
 type Load =
   | { status: 'loading' }
@@ -21,6 +26,11 @@ interface Props {
 export function ResultsScreen({ room, players, userId }: Props) {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const [skipping, setSkipping] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
+  const secondsLeft = useCountdown(room.phase_ends_at)
+  // After 8 seconds anyone's phone may ask the server for the next round.
+  useAdvanceOnExpire(secondsLeft === 0 && room.phase_ends_at !== null)
 
   useEffect(() => {
     let cancelled = false
@@ -63,6 +73,22 @@ export function ResultsScreen({ room, players, userId }: Props) {
     )
   }
 
+  const isHost = room.host_player_id === userId
+  const lastRound = room.round_number >= room.total_rounds
+
+  async function skip() {
+    setSkipping(true)
+    setNotice(null)
+    try {
+      await nextRound() // the room update arrives via Realtime and switches the screen
+    } catch (err) {
+      // The 8 second timer moved the game on at the same moment: nothing to show.
+      if (err instanceof Object && 'message' in err && err.message === 'wrong_phase') return
+      setNotice(errorMessage(err))
+      setSkipping(false)
+    }
+  }
+
   const ranking = [...players].sort((a, b) => b.score - a.score || a.nickname.localeCompare(b.nickname))
 
   return (
@@ -70,6 +96,8 @@ export function ResultsScreen({ room, players, userId }: Props) {
       <StatusLine>
         Γύρος {room.round_number}/{room.total_rounds} · Αποτελέσματα
       </StatusLine>
+
+      <Timer secondsLeft={secondsLeft} totalSeconds={RESULTS_SECONDS} />
 
       <div className="screen-body screen-body-top">
         <ul className="result-list" aria-label="Κάρτες του γύρου">
@@ -98,10 +126,21 @@ export function ResultsScreen({ room, players, userId }: Props) {
             </li>
           ))}
         </ol>
+
+        {notice && (
+          <p className="form-error" role="alert">
+            {notice}
+          </p>
+        )}
       </div>
 
       <div className="action-bar">
-        <p className="action-hint">Ο επόμενος γύρος έρχεται στο επόμενο βήμα.</p>
+        {isHost && (
+          <Button pending={skipping} onClick={() => void skip()}>
+            {lastRound ? 'Τελική κατάταξη' : 'Επόμενος γύρος'}
+          </Button>
+        )}
+        <p className="action-hint">{lastRound ? 'Τελική κατάταξη σε λίγο…' : 'Ο επόμενος γύρος ξεκινάει σε λίγο…'}</p>
       </div>
     </div>
   )

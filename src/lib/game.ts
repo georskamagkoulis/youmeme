@@ -103,3 +103,15 @@ export async function fetchRoundResults(): Promise<RoundResult[]> {
   if (error) throw error
   return data as RoundResult[]
 }
+
+/** Host only: skip the rest of the results wait (next round, or finish after the last). */
+export async function nextRound(): Promise<void> {
+  const { error } = await supabase.rpc('next_round')
+  if (error) throw error
+}
+
+/** Host only: take a finished room back to the lobby for a new game. */
+export async function playAgain(): Promise<void> {
+  const { error } = await supabase.rpc('play_again')
+  if (error) throw error
+}
