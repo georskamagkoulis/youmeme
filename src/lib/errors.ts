@@ -29,5 +29,16 @@ export function errorMessage(err: unknown): string {
   const raw = err instanceof Error ? err.message : typeof err === 'object' && err && 'message' in err ? String(err.message) : String(err)
   if (MESSAGES[raw]) return MESSAGES[raw]
   if (/fetch|network/i.test(raw)) return 'Δεν φτάνουμε στον server. Τσέκαρε το internet σου.'
-  return 'Κάτι πήγε στραβά. Δοκίμασε ξανά.'
+  return `Κάτι πήγε στραβά. Δοκίμασε ξανά. (${technicalCode(err, raw)})`
+}
+
+/**
+ * A short technical hint for unknown errors, so a screenshot tells us what broke.
+ * Supabase errors usually carry a `code` (e.g. "42501", "anonymous_provider_disabled");
+ * otherwise we show the start of the message.
+ */
+function technicalCode(err: unknown, raw: string): string {
+  if (typeof err === 'object' && err && 'code' in err && err.code) return String(err.code)
+  const text = raw.trim() || 'άγνωστο'
+  return text.length > 60 ? `${text.slice(0, 60)}…` : text
 }
