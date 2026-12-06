@@ -1,4 +1,5 @@
 import { useCountUp } from '../hooks/useCountUp'
+import { Avatar } from './Avatar'
 
 interface Props {
   nickname: string
@@ -16,9 +17,10 @@ export function ScoreRow({ nickname, score, from, gain = 0, rank, delayMs = 500,
 
   return (
     <li className={`score-row ${isMe ? 'score-me' : ''}`}>
-      <span className="chip-name">
-        {rank !== undefined && `${rank}. `}
-        {nickname}
+      <span className="score-left">
+        {rank !== undefined && <span className="score-rank">{rank}.</span>}
+        <Avatar nickname={nickname} size="sm" />
+        <span className="chip-name">{nickname}</span>
       </span>
       <span className="score-right">
         {gain > 0 && <span className="score-gain">+{gain}</span>}

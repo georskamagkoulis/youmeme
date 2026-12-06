@@ -1,26 +1,33 @@
+import { Avatar } from './Avatar'
+
 interface Props {
-  nickname?: string
+  nickname: string
   isHost?: boolean
   isMe?: boolean
   inactive?: boolean // no heartbeat for 30 seconds (phone locked, no signal…)
 }
 
-/** One player in the lobby grid. Without a nickname it renders an empty seat. */
+/** One player in the lobby / pause list: avatar, name and a small tag. */
 export function PlayerChip({ nickname, isHost = false, isMe = false, inactive = false }: Props) {
-  if (!nickname) {
-    return <li className="chip chip-empty" aria-label="Κενή θέση">?</li>
-  }
+  let tag: string | null = null
+  if (inactive) tag = 'εκτός'
+  else if (isMe) tag = 'εσύ'
+
   return (
-    <li className={`chip ${isMe ? 'chip-me' : ''} ${inactive ? 'chip-inactive' : ''}`}>
-      <span className="chip-name">{nickname}</span>
-      {inactive ? (
-        <span className="chip-tag">εκτός</span>
-      ) : (
-        <>
-          {isHost && <span className="chip-tag" aria-label="host">👑</span>}
-          {isMe && !isHost && <span className="chip-tag">εσύ</span>}
-        </>
-      )}
+    <li className={`player-row ${isMe ? 'player-me' : ''} ${inactive ? 'player-inactive' : ''}`}>
+      <Avatar nickname={nickname} />
+      <span className="player-text">
+        <span className="chip-name">
+          {nickname}
+          {isHost && (
+            <span className="player-crown" aria-label=" (host)">
+              {' '}
+              👑
+            </span>
+          )}
+        </span>
+        {tag && <span className="chip-tag">{tag}</span>}
+      </span>
     </li>
   )
 }

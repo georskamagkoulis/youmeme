@@ -53,7 +53,7 @@ export function PausedScreen({ room, players, userId, onLeft }: Props) {
         <p className="situation">Κάποιοι χάθηκαν…</p>
         <p className="action-hint">Το παιχνίδι συνεχίζει μόλις ξαναμπούν. Ο χρόνος έχει παγώσει.</p>
 
-        <ul className="chip-grid" aria-label="Παίκτες">
+        <ul className="player-grid" aria-label="Παίκτες">
           {players.map((p) => (
             <PlayerChip
               key={p.id}

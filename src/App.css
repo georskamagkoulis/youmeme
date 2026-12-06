@@ -187,15 +187,15 @@
   font-size: 0.95rem;
 }
 
-/* ---------- Lobby: room code ---------- */
-.code-box {
+/* ---------- Lobby: room card ---------- */
+.room-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-3);
-  border: 2px dashed var(--text-muted);
   border-radius: var(--radius);
+  background: var(--card);
 }
 
 .room-code {
@@ -209,8 +209,27 @@
   user-select: all;
 }
 
-/* ---------- Lobby: players ---------- */
-.chip-grid {
+/* ---------- Lobby: sections (players, settings) ---------- */
+.lobby-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.section-count {
+  color: var(--text-muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Players: avatar + name ---------- */
+.player-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
@@ -219,18 +238,32 @@
   list-style: none;
 }
 
-.chip {
+.player-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2);
   border: 2px solid transparent;
   border-radius: var(--radius-sm);
   background: var(--card);
   font-weight: 700;
   animation: chip-in 280ms var(--ease);
+}
+
+.player-me {
+  border-color: var(--primary);
+}
+
+.player-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* lets long names shrink and get "…" */
+  line-height: 1.2;
+}
+
+.player-crown {
+  font-size: 0.85em;
 }
 
 .chip-name {
@@ -239,24 +272,55 @@
   white-space: nowrap;
 }
 
-.chip-me {
-  border-color: var(--primary);
-}
-
 .chip-tag {
   flex-shrink: 0;
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 600;
 }
 
-.chip-empty {
-  justify-content: center;
-  border: 2px dashed var(--text-muted);
-  background: transparent;
+/* Disconnected: muted name, grey avatar. No dashed borders. */
+.player-inactive {
   color: var(--text-muted);
-  animation: none;
 }
+
+.player-inactive .avatar {
+  filter: grayscale(1);
+}
+
+/* ---------- Avatar: colored circle with a letter ---------- */
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--on-avatar);
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.avatar-md {
+  width: 40px;
+  height: 40px;
+  font-size: 1.15rem;
+}
+
+.avatar-sm {
+  width: 28px;
+  height: 28px;
+  font-size: 0.85rem;
+}
+
+.avatar-c0 { background: var(--avatar-0); }
+.avatar-c1 { background: var(--avatar-1); }
+.avatar-c2 { background: var(--avatar-2); }
+.avatar-c3 { background: var(--avatar-3); }
+.avatar-c4 { background: var(--avatar-4); }
+.avatar-c5 { background: var(--avatar-5); }
+.avatar-c6 { background: var(--avatar-6); }
+.avatar-c7 { background: var(--avatar-7); }
 
 @keyframes chip-in {
   from {
@@ -802,11 +866,26 @@ button.meme-card:disabled .meme-img {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--space-2);
   min-height: var(--tap);
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--card);
   font-weight: 700;
+}
+
+.score-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.score-rank {
+  flex-shrink: 0;
+  min-width: 1.4em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .score-me {
@@ -894,9 +973,3 @@ button.meme-card:disabled .meme-img {
   }
 }
 
-/* ---------- Disconnected players ---------- */
-.chip-inactive {
-  color: var(--text-muted);
-  border-style: dashed;
-  border-color: var(--text-muted);
-}

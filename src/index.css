@@ -14,6 +14,17 @@
   --text-muted: #9ca3af;  /* labels, hints; use this instead of opacity on text */
   --danger: #f87171;      /* agreed 2026-12-06: errors and "leave" confirm only */
 
+  /* Player avatars only (agreed 2026-12-07): one color per player, dark letter on top. */
+  --avatar-0: #fbbf24;
+  --avatar-1: #f472b6;
+  --avatar-2: #a78bfa;
+  --avatar-3: #38bdf8;
+  --avatar-4: #4ade80;
+  --avatar-5: #fb923c;
+  --avatar-6: #2dd4bf;
+  --avatar-7: #a3e635;
+  --on-avatar: #111827;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;

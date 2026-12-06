@@ -135,7 +135,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const isHost = room.host_player_id === userId
   const count = players.filter((p) => p.is_active).length // the server only counts connected players
   const enough = count >= MIN_PLAYERS
-  const emptySeats = Math.max(0, MIN_PLAYERS - players.length)
+  const missing = Math.max(0, MIN_PLAYERS - count) // connected players still needed to start
   const rounds = pickedRounds ?? room.total_rounds
   const categories = pickedCategories ?? room.categories
 
@@ -192,7 +192,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
       <StatusLine>{status}</StatusLine>
 
       <div className="screen-body">
-        <section className="code-box" aria-label="Κωδικός δωματίου">
+        <section className="room-card" aria-label="Κωδικός δωματίου">
           <span className="field-label">Κωδικός δωματίου</span>
           <span className="room-code">{room.code}</span>
           <Button variant="secondary" className="btn-small" onClick={() => void share()}>
@@ -204,20 +204,30 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
           </Button>
         </section>
 
-        <ul className="chip-grid" aria-label="Παίκτες">
-          {players.map((p) => (
-            <PlayerChip
-              key={p.id}
-              nickname={p.nickname}
-              isHost={p.id === room.host_player_id}
-              isMe={p.id === userId}
-              inactive={!p.is_active}
-            />
-          ))}
-          {Array.from({ length: emptySeats }, (_, i) => (
-            <PlayerChip key={`empty-${i}`} />
-          ))}
-        </ul>
+        <section className="lobby-section" aria-label="Παίκτες">
+          <div className="section-head">
+            <span className="field-label">Παίκτες</span>
+            <span className="section-count">
+              {players.length}/{MAX_PLAYERS}
+            </span>
+          </div>
+          <ul className="player-grid">
+            {players.map((p) => (
+              <PlayerChip
+                key={p.id}
+                nickname={p.nickname}
+                isHost={p.id === room.host_player_id}
+                isMe={p.id === userId}
+                inactive={!p.is_active}
+              />
+            ))}
+          </ul>
+          {missing > 0 && (
+            <p className="action-hint">
+              {missing === 1 ? 'Χρειαζόμαστε άλλον 1 για να ξεκινήσουμε' : `Χρειαζόμαστε άλλους ${missing} για να ξεκινήσουμε`}
+            </p>
+          )}
+        </section>
 
         {isHost && allCategories.length > 1 && (
           <CategoryPicker
@@ -243,7 +253,6 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
             <Button disabled={!enough} pending={starting} onClick={() => void start()}>
               Ξεκίνα το παιχνίδι
             </Button>
-            {!enough && <p className="action-hint">Χρειαζόμαστε τουλάχιστον {MIN_PLAYERS}</p>}
           </>
         )}
         <Button
