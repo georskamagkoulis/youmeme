@@ -21,6 +21,22 @@ export async function leaveRoom(): Promise<void> {
   if (error) throw error
 }
 
+/*
+ * "Was this room opened in THIS session?"
+ * sessionStorage survives a refresh but is wiped when the tab/app is closed.
+ * So: refresh -> the mark is still there -> back to the room;
+ *     app closed and opened again -> no mark -> we leave the old room.
+ */
+const SESSION_ROOM_KEY = 'youmeme.sessionRoomId'
+
+export function rememberRoomForThisSession(roomId: string): void {
+  sessionStorage.setItem(SESSION_ROOM_KEY, roomId)
+}
+
+export function isRoomFromThisSession(roomId: string): boolean {
+  return sessionStorage.getItem(SESSION_ROOM_KEY) === roomId
+}
+
 /** The room the current user is in, or null. RLS only returns rooms we are a member of. */
 export async function getMyRoomId(userId: string): Promise<string | null> {
   const { data, error } = await supabase.from('players').select('room_id').eq('id', userId).maybeSingle()

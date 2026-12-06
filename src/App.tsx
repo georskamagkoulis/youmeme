@@ -3,10 +3,11 @@ import { Button } from './components/Button'
 import { LoadingScreen } from './components/LoadingScreen'
 import { StatusLine } from './components/StatusLine'
 import { connect } from './lib/auth'
-import { getMyRoomId } from './lib/rooms'
+import { fetchRoom, getMyRoomId, isRoomFromThisSession, leaveRoom, rememberRoomForThisSession } from './lib/rooms'
 import { errorMessage } from './lib/errors'
 import { HomeScreen } from './screens/HomeScreen'
 import { LobbyScreen } from './screens/LobbyScreen'
+import { ResumeScreen } from './screens/ResumeScreen'
 import './App.css'
 
 type View =
@@ -14,6 +15,7 @@ type View =
   | { kind: 'error'; message: string }
   | { kind: 'home'; userId: string }
   | { kind: 'lobby'; userId: string; roomId: string }
+  | { kind: 'resume'; userId: string; roomId: string }
 
 /** Reads ?room=CODE from an invite link once, then removes it from the address bar. */
 function takeInviteCode(): string {
@@ -32,9 +34,25 @@ export default function App() {
     setView({ kind: 'connecting' })
     try {
       const userId = await connect()
-      // Refresh / rejoin: if we are already in a room, go straight back to it.
       const roomId = await getMyRoomId(userId)
-      setView(roomId ? { kind: 'lobby', userId, roomId } : { kind: 'home', userId })
+      if (!roomId) {
+        setView({ kind: 'home', userId })
+      } else if (isRoomFromThisSession(roomId)) {
+        // Refresh: same session, go straight back to the room.
+        setView({ kind: 'lobby', userId, roomId })
+      } else {
+        // The app was opened again since we were in that room.
+        const room = await fetchRoom(roomId)
+        const running = room !== null && room.phase !== 'lobby' && room.phase !== 'finished'
+        if (running) {
+          // A locked phone can close the app by itself: ask, never throw out.
+          setView({ kind: 'resume', userId, roomId })
+        } else {
+          // Old lobby or finished game: leave it quietly.
+          await leaveRoom()
+          setView({ kind: 'home', userId })
+        }
+      }
     } catch (err) {
       setView({ kind: 'error', message: errorMessage(err) })
     }
@@ -46,7 +64,13 @@ export default function App() {
     void start()
   }, [start])
 
-  const userId = view.kind === 'home' || view.kind === 'lobby' ? view.userId : null
+  // Every time we are in a room, mark it as "opened in this session" (see rooms.ts).
+  const currentRoomId = view.kind === 'lobby' ? view.roomId : null
+  useEffect(() => {
+    if (currentRoomId) rememberRoomForThisSession(currentRoomId)
+  }, [currentRoomId])
+
+  const userId = view.kind === 'home' || view.kind === 'lobby' || view.kind === 'resume' ? view.userId : null
   const goHome = useCallback(() => {
     if (userId) setView({ kind: 'home', userId })
   }, [userId])
@@ -73,6 +97,13 @@ export default function App() {
         <HomeScreen
           initialCode={inviteCode}
           onEnterRoom={(roomId) => setView({ kind: 'lobby', userId: view.userId, roomId })}
+        />
+      )
+    case 'resume':
+      return (
+        <ResumeScreen
+          onContinue={() => setView({ kind: 'lobby', userId: view.userId, roomId: view.roomId })}
+          onLeft={goHome}
         />
       )
     case 'lobby':

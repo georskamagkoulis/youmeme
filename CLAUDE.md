@@ -20,7 +20,7 @@ Greek multiplayer party game for 3-8 friends in the same room. Each player joins
 1. **The server is the authority.** Game logic (dealing cards, advancing phases, counting votes, scoring) lives in Postgres functions (RPC) or Edge Functions. The client only calls them and renders state.
 2. **Hidden information never reaches other clients.** A player may only read their own hand and, during the choose phase, only their own submission. Submissions become readable by the room only in the reveal/vote phase. Enforce with Row Level Security, not with client-side filtering.
 3. **Realtime is for notifications.** Use Supabase Realtime (presence + table changes) to tell clients to refetch or update; the database is the source of truth.
-4. **Rejoin must work.** Refresh, locked screen or lost connection must return the player to the same room and phase (store player id via anonymous auth session).
+4. **Rejoin must work.** Refresh, locked screen or lost connection must return the player to the same room and phase (store player id via anonymous auth session). Closing the app (or tab) is different: on the next open, a room in lobby/finished is left quietly (start at home); a running game asks "Συνέχεια / Αποχώρηση" (never auto-leave a running game: a locked phone can close the app by itself). The client tells the two apart with a room id mark in `sessionStorage` (kept on refresh, wiped on close).
 5. **Every table has RLS enabled.** New migration = new RLS policies in the same migration. Never use the service-role key in client code.
 6. Phases only move through the allowed transitions below. Reject anything else in the function.
 
@@ -46,6 +46,7 @@ Greek multiplayer party game for 3-8 friends in the same room. Each player joins
 - results -> finished: last round done.
 - finished -> lobby: host taps "play again" (scores, hands, submissions, votes cleared).
 - Disconnected players are marked inactive, not removed. Game continues if >= 3 active players remain; otherwise pause and wait.
+- A player may leave in any phase (also mid-game): their row is deleted with their hand, submission and votes; host moves on; then the disconnect rules apply (pause below 3, stop waiting for them).
 
 ## Data model (draft, adjust with migrations)
 - `rooms` (id, code, host_player_id, phase, round_number, total_rounds, categories text[], current_situation_id, phase_ends_at, created_at)
