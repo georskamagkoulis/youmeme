@@ -28,7 +28,8 @@ Greek multiplayer party game for 3-8 friends in the same room. Each player joins
 - 3-8 players per room. Host creates a room and gets a 5-character code (uppercase letters and digits, no 0/O/1/I). Others join with the code.
 - Host starts the game when at least 3 players are connected.
 - Default 7 rounds (host can change 5-10). Each round has one situation card (text).
-- Each player holds 7 meme cards (text-only in MVP, images later). Cards are dealt randomly from the deck without repeats in the same game. Refill the hand to 7 after each round.
+- Each player holds 7 meme cards. In the MVP the cards are meme images chosen by the developer (the text cards stay in the database for a later text mode). After each round the hand is refilled to 7 with random cards from the pool.
+- Dealing: a player never gets a card they already held in this game, but another player may get it. A card is never in two hands at the same time (so two identical cards never appear in one vote).
 - Choose phase: every player secretly submits exactly one card. Timer 45 seconds; players who miss it get a random card from their hand.
 - Reveal phase: all submitted cards shown anonymously at the same time.
 - Vote phase: every player votes for one card, but NOT their own. Timer 30 seconds; no vote = no vote.
@@ -48,14 +49,15 @@ Greek multiplayer party game for 3-8 friends in the same room. Each player joins
 ## Data model (draft, adjust with migrations)
 - `rooms` (id, code, host_player_id, phase, round_number, total_rounds, current_situation_id, phase_ends_at, created_at)
 - `players` (id = auth user id, room_id, nickname, score, is_active, joined_at)
-- `situation_cards` (id, text) and `meme_cards` (id, text, image_url nullable) - seed data in Greek
-- `hands` (room_id, player_id, card_id, used boolean)
+- `situation_cards` (id, text) and `meme_cards` (id, text, image_url nullable) - seed data in Greek. For image cards, `text` is a short description used as alt text.
+- `hands` (room_id, player_id, card_id, used boolean), primary key (room_id, player_id, card_id)
 - `submissions` (room_id, round_number, player_id, card_id)
 - `votes` (room_id, round_number, voter_id, submission_id) with unique (room_id, round_number, voter_id) and a check that you cannot vote for your own submission
 
 ## Content rules
 - Cards are Greek: slang and everyday situations friends recognize. Write them as short, punchy text.
-- No hate speech, no targeting real private people, no copyrighted images from films/series/brands in the MVP (text-only cards).
+- No hate speech, no targeting real private people.
+- Meme images: the developer chose well-known internet memes, many of them stills from films/series. That is accepted for a private game among friends: keep the deployed link private (do not list or advertise it). Before any public release, replace them with own or free-to-use images. Images are resized for phones and stored in Supabase Storage.
 - Seed with at least 30 situations and 60 cards before first playtest. The developer curates what is funny; suggestions from Claude are drafts only.
 
 ## UI rules

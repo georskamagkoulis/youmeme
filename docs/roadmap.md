@@ -1,6 +1,6 @@
 # YouMeme roadmap
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 ## Done
 - Rooms, join with code, lobby with realtime player list (migrations 001-002)
@@ -14,10 +14,12 @@ Last updated: 2026-12-05
 - SQL tests in `supabase/tests/`: scoring, rounds, disconnects (all PASS)
 
 ## Next (in this order)
-1. **Developer's own meme cards** ("αντιφάσεις"). He sends them; they go in a NEW seed
-   migration (004 already ran). Also pick favourites from `supabase/seed-drafts/card-candidates.md`.
-   The deck needs about `players * (7 + rounds - 1)` cards: 128 for 8 players and 10 rounds.
-   With 60 cards, games with many players end early.
+1. **Image meme cards** (decided 2026-12-06): the developer's 60 meme photos replace the text cards.
+   - 010: new dealing rule. A player never gets back a card they held in this game, another
+     player may. A card is never in two hands at once. Deck needs `7 * players + rounds - 1`
+     cards: 41 for 5 players / 7 rounds, 65 for 8 players / 10 rounds.
+   - 011: Storage bucket for the images, image cards seed, only image cards are dealt.
+     Choose and vote screens show the image.
 2. **Rounds picker (5-10) in the lobby** for the host. The server already accepts `p_total_rounds`.
 3. **Look and feel:** logo, colours, animations (reveal flip, winner highlight, score count-up).
    Use the `ui-ux` skill. The developer will bring reference images or apps.
@@ -25,8 +27,9 @@ Last updated: 2026-12-05
    then the first playtest with friends.
 
 ## After the MVP (needs a CLAUDE.md update first)
-- **Image cards vs text-only**, chosen by the host from a menu. `meme_cards.image_url` already
-  exists. Images must be our own or free to use: no film/series stills, no brands.
+- **Text mode**, chosen by the host from a menu (images are the default since 2026-12-06).
+- **Own or free-to-use images** before any public release (the current memes are fine only
+  for a private game among friends).
 - **Card categories** (e.g. rap). Needs a categories table and a room setting.
 
 ## Known limits / notes
