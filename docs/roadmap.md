@@ -22,13 +22,20 @@ Last updated: 2026-12-06
 - Situation categories (012): Γενικά (61) and Φοιτητές (58) from the developer's files in
   `Documents/ErotiseisMeme` replaced the 30 drafts. Host picks one or both in the lobby.
   Changing a situation = a NEW migration with `update ... where id = ...`.
+- Look and feel: the developer's palette (`../LOGOANDCOLORS/youmeme-colors.md`) in
+  `src/index.css`, timer seconds box, game top bar with points, situation box, 2-column hand,
+  logo + favicon + iPhone home screen icon (cut from `LOGOANDCOLORS/image.jpg`, only ~320px:
+  replace with an SVG/large PNG if the developer finds one).
 
 ## Next (in this order)
-1. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
+1. **Vercel access:** Deployment Protection is on, so only the owner can open the site.
+   The developer turns it off in Vercel (Settings -> Deployment Protection) and checks the
+   production domain (Settings -> Domains). Keep the link private (memes).
+2. **Web app manifest** (optional): lets Android install it as an app (needs HTTPS + icons
+   192/512 px).
+3. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
    game (65 for 8 players / 10 rounds; we have 58). New images go in a NEW migration.
-2. **Look and feel:** logo and colours. Use the `ui-ux` skill. The developer will bring
-   reference images or apps.
-3. **Phone QA** with the `mobile-qa` skill (iPhone + Android, lock screen, refresh),
+4. **Phone QA** with the `mobile-qa` skill (iPhone + Android, lock screen, refresh),
    then the first playtest with friends.
 
 ## After the MVP (needs a CLAUDE.md update first)
