@@ -5,6 +5,7 @@ import { MemeCardFace } from '../components/MemeCardFace'
 import { GameTopBar } from '../components/GameTopBar'
 import { SituationBox } from '../components/SituationBox'
 import { StatusLine } from '../components/StatusLine'
+import { StartCountdown } from '../components/StartCountdown'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
 import { useCountdown } from '../hooks/useCountdown'
@@ -114,11 +115,16 @@ export function ChooseScreen({ room, players, userId }: Props) {
 
   const myPoints = players.find((p) => p.id === userId)?.score ?? 0
 
+  // Round 1 has 3 extra seconds on the server (migration 016) for "3, 2, 1".
+  const countdown = room.round_number === 1 ? Math.max(0, secondsLeft - CHOOSE_SECONDS) : 0
+
   return (
     <div className="screen screen-game">
       <GameTopBar round={room.round_number} totalRounds={room.total_rounds} points={myPoints} />
 
-      <Timer secondsLeft={secondsLeft} totalSeconds={CHOOSE_SECONDS} />
+      {countdown > 0 && <StartCountdown value={countdown} />}
+
+      <Timer secondsLeft={Math.min(secondsLeft, CHOOSE_SECONDS)} totalSeconds={CHOOSE_SECONDS} />
 
       <div className="screen-body screen-body-game">
         <SituationBox text={situation} />
