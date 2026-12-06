@@ -175,3 +175,16 @@ export async function endPausedGame(): Promise<void> {
   const { error } = await supabase.rpc('end_paused_game')
   if (error) throw error
 }
+
+export interface RoundProgress {
+  done: number // connected players who already played (choose) or voted (vote)
+  total: number // connected players
+}
+
+/** Only two numbers, never who played what. null outside the choose/vote phases. */
+export async function fetchRoundProgress(): Promise<RoundProgress | null> {
+  const { data, error } = await supabase.rpc('round_progress')
+  if (error) throw error
+  const row = (data as RoundProgress[] | null)?.[0]
+  return row ?? null
+}

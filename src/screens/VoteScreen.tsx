@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRoundProgress } from '../hooks/useRoundProgress'
 import type { CSSProperties } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
@@ -48,6 +49,7 @@ export function VoteScreen({ room, players, userId }: Props) {
   const [sending, setSending] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const secondsLeft = useCountdown(room.phase_ends_at)
+  const progress = useRoundProgress(room.phase, room.round_number)
   const expired = secondsLeft === 0 && room.phase_ends_at !== null
   useAdvanceOnExpire(expired)
 
@@ -124,9 +126,14 @@ export function VoteScreen({ room, players, userId }: Props) {
   const { situation, options, myCardId, votedFor } = current
   const locked = votedFor !== null || expired || sending
 
+  // progress = how many connected players already voted (only the numbers).
+  const count = progress ? `${progress.done}/${progress.total}` : null
+  const left = progress ? Math.max(0, progress.total - progress.done) : 0
   let status: string
-  if (votedFor) status = 'Ψήφισες! Περιμένουμε τους άλλους…'
+  if (votedFor && left > 0) status = `Ψήφισες! Περιμένουμε ${left} ακόμα (${count})`
+  else if (votedFor) status = 'Ψήφισες! Περιμένουμε τους άλλους…'
   else if (expired) status = 'Τέλος χρόνου!'
+  else if (count) status = `Ποιο είναι το πιο αστείο; · ${count} ψήφισαν`
   else status = 'Ποιο είναι το πιο αστείο;'
 
   const myPoints = players.find((p) => p.id === userId)?.score ?? 0

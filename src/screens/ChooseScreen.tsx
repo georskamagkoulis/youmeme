@@ -8,6 +8,7 @@ import { StatusLine } from '../components/StatusLine'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
 import { useCountdown } from '../hooks/useCountdown'
+import { useRoundProgress } from '../hooks/useRoundProgress'
 import { fetchMyHand, fetchMySubmission, fetchSituation, submitCard } from '../lib/game'
 import { errorMessage } from '../lib/errors'
 import type { MemeCard, Player, Room } from '../lib/types'
@@ -32,6 +33,7 @@ export function ChooseScreen({ room, players, userId }: Props) {
   const [sending, setSending] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const secondsLeft = useCountdown(room.phase_ends_at)
+  const progress = useRoundProgress(room.phase, room.round_number)
 
   // Load the situation, my hand and (after a refresh) the card I already sent.
   useEffect(() => {
@@ -100,9 +102,14 @@ export function ChooseScreen({ room, players, userId }: Props) {
     }
   }
 
+  // progress = how many connected players already sent a card (only the numbers).
+  const count = progress ? `${progress.done}/${progress.total}` : null
+  const left = progress ? Math.max(0, progress.total - progress.done) : 0
   let status: string
-  if (submitted) status = 'Στάλθηκε! Περιμένουμε τους άλλους…'
+  if (submitted && left > 0) status = `Στάλθηκε! Περιμένουμε ${left} ακόμα (${count})`
+  else if (submitted) status = 'Στάλθηκε! Περιμένουμε τους άλλους…'
   else if (expired) status = 'Τέλος χρόνου!'
+  else if (count) status = `Διάλεξε την κάρτα σου · ${count} έστειλαν`
   else status = 'Διάλεξε την κάρτα σου'
 
   const myPoints = players.find((p) => p.id === userId)?.score ?? 0
