@@ -357,7 +357,113 @@
 }
 
 .player-crown {
+  display: inline-block; /* so it can rotate */
   font-size: 0.85em;
+}
+
+/* ---------- Lobby animations (all under 600ms, flat, no glow) ---------- */
+
+/* 1. Someone joins: the avatar pops in with a bounce, "μπήκε! 👋" fades in. */
+.player-joined .avatar {
+  animation: avatar-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.join-tag {
+  color: var(--primary);
+  animation: gain-in 300ms var(--ease) both;
+}
+
+@keyframes avatar-pop {
+  from { transform: scale(0); }
+  60% { transform: scale(1.2); }
+  to { transform: scale(1); }
+}
+
+/* 2. Someone leaves: the row shrinks and fades, then it is removed. */
+.player-leaving {
+  animation: player-out 300ms var(--ease) forwards;
+  pointer-events: none;
+}
+
+@keyframes player-out {
+  to { opacity: 0; transform: scale(0.85); }
+}
+
+/* 3. Enough players: the counter pops green and "Ξεκίνα" gives a little jolt. */
+.count-pop {
+  color: var(--primary);
+  animation: count-pop 450ms var(--ease);
+}
+
+@keyframes count-pop {
+  50% { transform: scale(1.25); }
+}
+
+.btn-wake {
+  animation: btn-wake 500ms var(--ease);
+}
+
+@keyframes btn-wake {
+  25% { transform: scale(1.05) rotate(-1deg); }
+  50% { transform: scale(0.98) rotate(1deg); }
+  75% { transform: scale(1.02); }
+}
+
+/* 4. The host changed the settings: a short green outline for the others. */
+.settings-flash {
+  animation: settings-flash 900ms var(--ease);
+}
+
+@keyframes settings-flash {
+  0%, 40% { outline: 2px solid var(--primary); outline-offset: 0; }
+  100% { outline: 2px solid transparent; outline-offset: 4px; }
+}
+
+/* 5. While waiting, a random avatar hops now and then. */
+.player-hop .avatar {
+  animation: avatar-hop 600ms var(--ease);
+}
+
+@keyframes avatar-hop {
+  30% { transform: translateY(-7px) rotate(-8deg); }
+  60% { transform: translateY(0) rotate(4deg); }
+  80% { transform: translateY(-2px) rotate(0); }
+}
+
+/* 6. "Περιμένουμε..." with three dots that bounce one after the other. */
+.dots span {
+  display: inline-block;
+  animation: dot-bounce 1.2s ease-in-out infinite;
+}
+
+.dots span:nth-child(2) { animation-delay: 150ms; }
+.dots span:nth-child(3) { animation-delay: 300ms; }
+
+@keyframes dot-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+}
+
+/* 7. New host: the crown wobbles. */
+.crown-wobble {
+  animation: crown-wobble 600ms var(--ease);
+}
+
+@keyframes crown-wobble {
+  20% { transform: rotate(-20deg) scale(1.2); }
+  40% { transform: rotate(16deg); }
+  60% { transform: rotate(-10deg); }
+  80% { transform: rotate(5deg); }
+}
+
+/* Endless or decorative motion is simply off for "reduce motion". */
+@media (prefers-reduced-motion: reduce) {
+  .dots span,
+  .player-hop .avatar,
+  .crown-wobble,
+  .btn-wake {
+    animation: none;
+  }
 }
 
 .chip-name {

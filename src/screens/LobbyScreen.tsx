@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
-import { PlayerChip } from '../components/PlayerChip'
+import { PlayerList } from '../components/PlayerList'
 import { StatusLine } from '../components/StatusLine'
+import { useChangeFlash } from '../hooks/useChangeFlash'
 import { useHeartbeat } from '../hooks/useHeartbeat'
 import { useLobby } from '../hooks/useLobby'
 import { leaveRoom } from '../lib/rooms'
@@ -106,6 +107,16 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
     setLastPhase(phase)
     if (phase !== null && phase !== 'lobby') setStarting(false)
   }
+
+  // Short "something changed" animations. Hooks must run on every render,
+  // so they come before the early returns below ('' = not loaded yet).
+  const ready = state.status === 'ready' ? state : null
+  const settingsKey = ready
+    ? `${ready.room.total_rounds}|${ready.room.categories.join(',')}|${ready.room.max_players}`
+    : ''
+  const settingsFlash = useChangeFlash(settingsKey, 900)
+  const enoughNow = ready ? ready.players.filter((p) => p.is_active).length >= MIN_PLAYERS : null
+  const enoughFlash = useChangeFlash(enoughNow === null ? '' : String(enoughNow), 700) && enoughNow === true
 
   // Room deleted, or we are no longer a member: go back home.
   useEffect(() => {
@@ -223,7 +234,8 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
       </header>
 
       <div className="screen-body">
-        <section className="settings-card" aria-label="Ρυθμίσεις παιχνιδιού">
+        {/* Other players see a short green flash when the host changes something. */}
+        <section className={`settings-card ${settingsFlash && !isHost ? 'settings-flash' : ''}`} aria-label="Ρυθμίσεις παιχνιδιού">
           <div className="section-head">
             <span className="field-label">Ρυθμίσεις</span>
             {isHost && (
@@ -241,21 +253,27 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
           {/* The lobby's state lives here: waiting for players, or how many are in. */}
           <div className="section-head">
             <span className="field-label">Παίκτες</span>
-            <span className={`section-count ${enough ? '' : 'section-waiting'}`} role="status" aria-live="polite">
-              {enough ? `${players.length}/${room.max_players}` : `Περιμένουμε (${count}/${MIN_PLAYERS})`}
+            <span
+              className={`section-count ${enough ? '' : 'section-waiting'} ${enoughFlash ? 'count-pop' : ''}`}
+              role="status"
+              aria-live="polite"
+            >
+              {enough ? (
+                `${players.length}/${room.max_players}`
+              ) : (
+                <>
+                  Περιμένουμε
+                  <span className="dots" aria-hidden="true">
+                    <span>.</span>
+                    <span>.</span>
+                    <span>.</span>
+                  </span>{' '}
+                  ({count}/{MIN_PLAYERS})
+                </>
+              )}
             </span>
           </div>
-          <ul className="player-grid">
-            {players.map((p) => (
-              <PlayerChip
-                key={p.id}
-                nickname={p.nickname}
-                isHost={p.id === room.host_player_id}
-                isMe={p.id === userId}
-                inactive={!p.is_active}
-              />
-            ))}
-          </ul>
+          <PlayerList players={players} hostId={room.host_player_id} userId={userId} />
         </section>
 
         {notice && (
@@ -267,7 +285,12 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
 
       <div className="action-bar">
         {isHost && (
-          <Button disabled={!enough} pending={starting} onClick={() => void start()}>
+          <Button
+            className={enoughFlash ? 'btn-wake' : ''}
+            disabled={!enough}
+            pending={starting}
+            onClick={() => void start()}
+          >
             Ξεκίνα το παιχνίδι
           </Button>
         )}
