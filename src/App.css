@@ -1293,3 +1293,28 @@ button.meme-card:disabled .meme-img {
   background: var(--card);
   color: var(--text);
 }
+
+/* ---------- Lobby: join QR code ---------- */
+.room-header .icon-btn-on {
+  background: var(--card);
+  color: var(--primary);
+}
+
+.qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--card);
+  animation: gain-in 250ms var(--ease) both;
+}
+
+/* Cameras read dark-on-white QR codes reliably, so this one box stays white. */
+.qr-white {
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  line-height: 0;
+}

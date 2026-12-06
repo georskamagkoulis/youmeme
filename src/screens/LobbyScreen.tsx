@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { InfoButton } from '../components/InfoButton'
@@ -58,6 +59,18 @@ function CopyIcon() {
   )
 }
 
+/** A simple "QR code" icon: three corner squares and a few dots. */
+function QrIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1" />
+    </svg>
+  )
+}
+
 function CheckIcon() {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
@@ -70,6 +83,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const { state, reload } = useLobby(roomId)
   useHeartbeat(roomId) // in every phase, so the server knows who is still here
   const [copyResult, setCopyResult] = useState<'copied' | 'failed' | null>(null)
+  const [showQr, setShowQr] = useState(false) // the join QR code under the room code
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [notice, setNotice] = useState<string | null>(null) // error, e.g. leaving failed
@@ -229,6 +243,15 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
         >
           {copyResult === 'copied' ? <CheckIcon /> : <CopyIcon />}
         </button>
+        <button
+          type="button"
+          className={`icon-btn ${showQr ? 'icon-btn-on' : ''}`}
+          aria-label={showQr ? 'Κρύψε το QR code' : 'Δείξε QR code για να μπουν οι άλλοι'}
+          aria-expanded={showQr}
+          onClick={() => setShowQr((v) => !v)}
+        >
+          <QrIcon />
+        </button>
         <span className="copy-feedback" role="status" aria-live="polite">
           {copyResult === 'copied' ? 'Αντιγράφηκε!' : copyResult === 'failed' ? 'Πες τους τον κωδικό' : ''}
         </span>
@@ -236,6 +259,16 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
       </header>
 
       <div className="screen-body">
+        {/* The others scan it with their camera: it opens the invite link with the code filled in. */}
+        {showQr && (
+          <section className="qr-card" aria-label="QR code πρόσκλησης">
+            <div className="qr-white">
+              <QRCodeSVG value={inviteLink(room.code)} size={200} marginSize={2} title={`Πρόσκληση στο δωμάτιο ${room.code}`} />
+            </div>
+            <p className="action-hint">Σκάναρε με την κάμερα του κινητού για να μπεις</p>
+          </section>
+        )}
+
         {/* Other players see a short green flash when the host changes something. */}
         <section className={`settings-card ${settingsFlash && !isHost ? 'settings-flash' : ''}`} aria-label="Ρυθμίσεις παιχνιδιού">
           <div className="section-head">
