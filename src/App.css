@@ -46,25 +46,17 @@
 }
 
 /* ---------- Logo ---------- */
+/* The developer's logo (public/logo.png, transparent background). */
 .logo {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: clamp(2.75rem, 14vw, 3.5rem);
-  letter-spacing: -0.03em;
-  line-height: 1;
-  text-align: center;
+  display: flex;
+  justify-content: center;
 }
 
-.logo::after {
-  content: '';
+.logo img {
   display: block;
-  width: 64px;
-  height: 8px;
-  margin: var(--space-3) auto 0;
-  border-radius: 4px;
-  background: var(--primary);
-  transform: rotate(-3deg);
+  width: min(60vw, 220px);
+  height: auto; /* width/height attributes in the HTML keep the space reserved while it loads */
 }
 
 /* ---------- Buttons ---------- */
@@ -278,17 +270,17 @@
 }
 
 /* ---------- Loading screens: never a blank screen ---------- */
-.logo-pulse {
+/* The logo gently "breathes" (grows and shrinks a little) while we wait. */
+.logo-pulse img {
   animation: pulse 1.2s var(--ease) infinite alternate;
 }
 
-/* Pulses between the two text colors (no opacity on text). */
 @keyframes pulse {
   from {
-    color: var(--text-muted);
+    transform: scale(0.94);
   }
   to {
-    color: var(--text);
+    transform: scale(1);
   }
 }
 

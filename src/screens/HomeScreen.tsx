@@ -79,7 +79,9 @@ export function HomeScreen({ initialCode, onEnterRoom }: Props) {
       <StatusLine>{mode === 'create' ? 'Φτιάξε δωμάτιο για την παρέα' : 'Μπες στο δωμάτιο της παρέας'}</StatusLine>
 
       <div className="screen-body">
-        <h1 className="logo">YouMeme</h1>
+        <h1 className="logo">
+          <img src="/logo.png" alt="YouMeme" width={320} height={232} />
+        </h1>
 
         <label className="field">
           <span className="field-label">Το ψευδώνυμό σου</span>
