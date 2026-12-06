@@ -6,12 +6,22 @@ import { StatusLine } from '../components/StatusLine'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
 import { useCountdown } from '../hooks/useCountdown'
-import { fetchRoundResults, nextRound } from '../lib/game'
+import { ScoreRow } from '../components/ScoreRow'
+import { fetchRoundResults, memeImageUrl, nextRound, preloadImages } from '../lib/game'
 import type { RoundResult } from '../lib/game'
 import { errorMessage } from '../lib/errors'
 import type { Player, Room } from '../lib/types'
 
 const RESULTS_SECONDS = 8
+
+/**
+ * Points each player won this round, by nickname (unique in a room), only to
+ * animate the scoreboard. The real scores come from the server; this mirrors
+ * its rule in private.begin_results (007): 1 per vote, +1 for a top card.
+ */
+function pointsThisRound(results: RoundResult[]): Map<string, number> {
+  return new Map(results.map((r) => [r.nickname, r.votes + (r.is_winner ? 1 : 0)]))
+}
 
 type Load =
   | { status: 'loading' }
@@ -36,6 +46,11 @@ export function ResultsScreen({ room, players, userId }: Props) {
   useEffect(() => {
     let cancelled = false
     fetchRoundResults()
+      .then(async (results) => {
+        // Same as the vote screen: show the cards with their pictures already there.
+        await preloadImages(results.flatMap((r) => (r.card_image ? [memeImageUrl(r.card_image)] : [])))
+        return results
+      })
       .then((results) => {
         if (!cancelled) setLoad({ status: 'ready', results })
       })
@@ -91,6 +106,7 @@ export function ResultsScreen({ room, players, userId }: Props) {
   }
 
   const ranking = [...players].sort((a, b) => b.score - a.score || a.nickname.localeCompare(b.nickname))
+  const gained = pointsThisRound(load.results)
 
   return (
     <div className="screen">
@@ -123,10 +139,13 @@ export function ResultsScreen({ room, players, userId }: Props) {
 
         <ol className="score-list" aria-label="Βαθμολογία">
           {ranking.map((p) => (
-            <li key={p.id} className={`score-row ${p.id === userId ? 'score-me' : ''}`}>
-              <span className="chip-name">{p.nickname}</span>
-              <span className="score-points">{p.score}</span>
-            </li>
+            <ScoreRow
+              key={p.id}
+              nickname={p.nickname}
+              score={p.score}
+              gained={gained.get(p.nickname) ?? 0}
+              isMe={p.id === userId}
+            />
           ))}
         </ol>
 
