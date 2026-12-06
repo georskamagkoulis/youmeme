@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
+import { InfoButton } from '../components/InfoButton'
 import { PlayerList } from '../components/PlayerList'
 import { StatusLine } from '../components/StatusLine'
 import { useChangeFlash } from '../hooks/useChangeFlash'
@@ -231,6 +232,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
         <span className="copy-feedback" role="status" aria-live="polite">
           {copyResult === 'copied' ? 'Αντιγράφηκε!' : copyResult === 'failed' ? 'Πες τους τον κωδικό' : ''}
         </span>
+        <InfoButton />
       </header>
 
       <div className="screen-body">

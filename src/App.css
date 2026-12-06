@@ -1210,3 +1210,86 @@ button.meme-card:disabled .meme-img {
     transform: scale(1);
   }
 }
+
+/* ---------- Info "i": feedback email + how to play (home and lobby) ---------- */
+.top-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.top-row .status-line {
+  flex: 1;
+  margin: 0;
+}
+
+.info-wrap {
+  position: relative;
+  margin-left: auto; /* always on the far right of its row */
+  flex-shrink: 0;
+}
+
+.info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Times New Roman", serif; /* the classic italic "i" */
+  font-style: italic;
+  font-size: 1.3rem;
+}
+
+.info-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.info-panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 21;
+  width: min(320px, calc(100vw - 2 * var(--space-3)));
+  padding: var(--space-3);
+  border: 2px solid var(--bg);
+  border-radius: var(--radius);
+  background: var(--card);
+  text-align: left;
+  animation: gain-in 200ms var(--ease) both;
+}
+
+.info-title {
+  margin: 0 0 var(--space-1);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.info-mail {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  color: var(--primary);
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.info-rules {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.info-rules li + li {
+  margin-top: var(--space-1);
+}
+
+/* In the lobby header the copy icon is see-through; the "i" keeps its round card. */
+.room-header .info-btn {
+  background: var(--card);
+  color: var(--text);
+}

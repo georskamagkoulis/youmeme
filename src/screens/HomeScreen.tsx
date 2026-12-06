@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '../components/Button'
 import { StatusLine } from '../components/StatusLine'
+import { InfoButton } from '../components/InfoButton'
 import { createRoom, joinRoom } from '../lib/rooms'
 import { errorMessage } from '../lib/errors'
 
@@ -76,7 +77,10 @@ export function HomeScreen({ initialCode, onEnterRoom }: Props) {
 
   return (
     <form className="screen" onSubmit={handleSubmit} noValidate>
-      <StatusLine>{mode === 'create' ? 'Φτιάξε δωμάτιο για την παρέα' : 'Μπες στο δωμάτιο της παρέας'}</StatusLine>
+      <div className="top-row">
+        <StatusLine>{mode === 'create' ? 'Φτιάξε δωμάτιο για την παρέα' : 'Μπες στο δωμάτιο της παρέας'}</StatusLine>
+        <InfoButton />
+      </div>
 
       <div className="screen-body">
         <h1 className="logo">
