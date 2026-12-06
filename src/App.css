@@ -16,7 +16,7 @@
   margin: 0 0 var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--card);
   color: var(--text);
   font-weight: 600;
   font-size: 0.9rem;
@@ -40,7 +40,7 @@
 
 .action-hint {
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 0.9rem;
   text-align: center;
 }
@@ -63,7 +63,7 @@
   height: 8px;
   margin: var(--space-3) auto 0;
   border-radius: 4px;
-  background: var(--accent);
+  background: var(--primary);
   transform: rotate(-3deg);
 }
 
@@ -102,42 +102,33 @@
 
 .btn-primary {
   min-height: var(--tap-main);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--primary);
+  color: var(--on-primary);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.15rem;
-  box-shadow: 0 4px 0 #8fae1c;
 }
 
-.btn-primary:active:not(:disabled) {
-  box-shadow: 0 1px 0 #8fae1c;
-  transform: translateY(3px);
-}
+/* Flat palette: no shadow. Pressing uses the shared .btn scale effect. */
 
 .btn-primary:disabled {
-  background: var(--surface-2);
-  color: var(--muted);
-  box-shadow: none;
-}
-
-.btn-primary[aria-busy='true'] {
-  opacity: 0.75;
+  background: var(--card);
+  color: var(--text-muted);
 }
 
 .btn-secondary {
-  background: var(--surface-2);
+  background: var(--card);
   color: var(--text);
 }
 
 .btn-ghost {
   background: transparent;
-  color: var(--muted);
+  color: var(--text-muted);
   font-weight: 600;
 }
 
 .btn-ghost:active:not(:disabled) {
-  background: var(--surface);
+  background: var(--card);
 }
 
 .btn-small {
@@ -153,23 +144,23 @@
 }
 
 .field-label {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
 
 .field-hint {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
 .input {
   min-height: var(--tap-main);
   padding: 0 var(--space-3);
-  border: 2px solid var(--border);
+  border: 2px solid var(--card); /* invisible, but keeps room for the selected border */
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--card);
   color: var(--text);
   font: inherit;
   font-size: 1.1rem; /* >= 16px so iOS does not zoom in */
@@ -177,12 +168,12 @@
 }
 
 .input::placeholder {
-  color: #6c6b66;
+  color: var(--text-muted);
 }
 
 .input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--primary);
 }
 
 .input-code {
@@ -198,7 +189,8 @@
   margin: 0;
   padding: var(--space-3);
   border-radius: var(--radius-sm);
-  background: rgb(255 122 107 / 0.12);
+  background: var(--card);
+  border-left: 4px solid var(--danger);
   color: var(--danger);
   font-size: 0.95rem;
 }
@@ -210,7 +202,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-3);
-  border: 2px dashed var(--border);
+  border: 2px dashed var(--text-muted);
   border-radius: var(--radius);
 }
 
@@ -220,7 +212,7 @@
   font-size: clamp(3rem, 17vw, 4.25rem);
   letter-spacing: 0.12em;
   line-height: 1.1;
-  color: var(--accent);
+  color: var(--primary);
   font-variant-numeric: tabular-nums;
   user-select: all;
 }
@@ -244,7 +236,7 @@
   padding: 0 var(--space-3);
   border: 2px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--card);
   font-weight: 700;
   animation: chip-in 280ms var(--ease);
 }
@@ -256,21 +248,21 @@
 }
 
 .chip-me {
-  border-color: var(--accent);
+  border-color: var(--primary);
 }
 
 .chip-tag {
   flex-shrink: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 0.9rem;
   font-weight: 600;
 }
 
 .chip-empty {
   justify-content: center;
-  border: 2px dashed var(--border);
+  border: 2px dashed var(--text-muted);
   background: transparent;
-  color: var(--muted);
+  color: var(--text-muted);
   animation: none;
 }
 
@@ -290,12 +282,13 @@
   animation: pulse 1.2s var(--ease) infinite alternate;
 }
 
+/* Pulses between the two text colors (no opacity on text). */
 @keyframes pulse {
   from {
-    opacity: 0.55;
+    color: var(--text-muted);
   }
   to {
-    opacity: 1;
+    color: var(--text);
   }
 }
 
@@ -308,7 +301,7 @@
   position: relative;
   height: 28px;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--card);
   overflow: hidden;
 }
 
@@ -370,9 +363,9 @@
   justify-content: center;
   min-height: 160px;
   padding: var(--space-4) var(--space-3);
-  border: 2px solid var(--border);
+  border: 2px solid var(--card); /* invisible, but keeps room for the selected border */
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--card);
   font-size: 1.15rem;
   font-weight: 700;
   line-height: 1.3;
@@ -409,18 +402,23 @@ button.meme-card:focus-visible {
 
 button.meme-card:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  color: var(--text-muted);
+}
+
+/* Disabled image cards: darker picture instead of see-through. */
+button.meme-card:disabled .meme-img {
+  filter: brightness(0.55);
 }
 
 .meme-card-selected {
-  border-color: var(--accent);
+  border-color: var(--primary);
   transform: translateY(-6px);
 }
 
 .meme-card-sent {
   align-self: center;
   width: 80%;
-  border-color: var(--accent);
+  border-color: var(--primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -461,10 +459,11 @@ button.meme-card:disabled {
 
 .vote-card-mine:disabled {
   border-style: dashed;
+  border-color: var(--text-muted);
 }
 
 .vote-tag {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -517,15 +516,15 @@ button.meme-card:disabled {
   flex-direction: column;
   gap: var(--space-1, 4px);
   padding: var(--space-3);
-  border: 2px solid var(--border);
+  border: 2px solid var(--card); /* invisible, but keeps room for the selected border */
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--card);
   animation: chip-in 280ms var(--ease);
 }
 
 .result-winner {
-  border-color: var(--accent);
-  /* Slides in like the others, then a short "pop" with a glow in the accent colour. */
+  border-color: var(--primary);
+  /* Slides in like the others, then a short "pop" (flat palette: no glow). */
   animation:
     chip-in 280ms var(--ease),
     winner-pop 500ms var(--ease) 300ms;
@@ -534,15 +533,12 @@ button.meme-card:disabled {
 @keyframes winner-pop {
   0% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 transparent;
   }
   40% {
     transform: scale(1.04);
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent);
   }
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 transparent;
   }
 }
 
@@ -556,8 +552,8 @@ button.meme-card:disabled {
 .score-gain {
   padding: 2px var(--space-2);
   border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 0.85rem;
   font-weight: 800;
   animation: gain-in 300ms var(--ease) 500ms both;
@@ -609,9 +605,9 @@ button.meme-card:disabled {
   align-items: center;
   justify-content: center;
   min-height: var(--tap);
-  border: 2px solid var(--border);
+  border: 2px solid var(--card); /* invisible, but keeps room for the selected border */
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--card);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.2rem;
@@ -644,7 +640,7 @@ button.meme-card:disabled {
 
 .category-picker:disabled .rounds-option {
   cursor: not-allowed;
-  opacity: 0.6;
+  color: var(--text-muted);
 }
 
 /* The real radio/checkbox stays for screen readers and keyboards, but is invisible. */
@@ -666,14 +662,14 @@ button.meme-card:disabled {
 }
 
 .rounds-option-on {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .rounds-picker:disabled .rounds-option {
   cursor: not-allowed;
-  opacity: 0.6;
+  color: var(--text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -697,7 +693,7 @@ button.meme-card:disabled {
 
 .meme-card-image {
   padding: var(--space-1, 4px);
-  background: #000;
+  background: var(--card);
 }
 
 .hand .meme-card-image {
@@ -722,19 +718,19 @@ button.meme-card:disabled {
   height: 140px;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: #000;
+  background: var(--card);
 }
 
 .result-meta {
   display: flex;
   justify-content: space-between;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 0.9rem;
   font-weight: 600;
 }
 
 .result-winner .result-votes {
-  color: var(--accent);
+  color: var(--primary);
 }
 
 .score-row {
@@ -744,15 +740,16 @@ button.meme-card:disabled {
   min-height: var(--tap);
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
-  background: var(--surface-2);
+  background: var(--card);
   font-weight: 700;
 }
 
 .score-me {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--primary);
 }
 
 .score-points {
+  color: var(--primary); /* points use the primary color */
   font-family: var(--font-display);
   font-weight: 900;
   font-size: 1.2rem;
@@ -784,7 +781,7 @@ button.meme-card:disabled {
   font-weight: 900;
   font-size: clamp(2rem, 10vw, 2.75rem);
   line-height: 1.1;
-  color: var(--accent);
+  color: var(--primary);
   overflow-wrap: anywhere;
 }
 
@@ -834,7 +831,7 @@ button.meme-card:disabled {
 
 /* ---------- Disconnected players ---------- */
 .chip-inactive {
-  opacity: 0.45;
+  color: var(--text-muted);
   border-style: dashed;
-  border-color: var(--border);
+  border-color: var(--text-muted);
 }
