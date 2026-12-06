@@ -27,16 +27,20 @@ Last updated: 2026-12-06
   logo + favicon + iPhone home screen icon (cut from `LOGOANDCOLORS/image.jpg`, only ~320px:
   replace with an SVG/large PNG if the developer finds one).
 
+- Vercel: live at https://youmeme-cyan.vercel.app (keep the link private: memes). Vercel's
+  `VITE_SUPABASE_ANON_KEY` must be the `sb_publishable_` key, NOT sensitive. Never put an
+  `sb_secret_` key in a `VITE_` variable: it ends up in the public JS.
+- Web app manifest (installable on Android) and animated splash (logo winks and laughs).
+- 013 leave on reopen: refresh keeps you in; reopening leaves an old lobby/finished room, and
+  asks "Συνέχεια / Αποχώρηση" for a running game. Accepted for now: a vote for a leaver's card
+  is lost without telling the voter.
+- Phone QA (mobile-qa, 22 scenarios, 2026-12-07): all passed.
+
 ## Next (in this order)
-1. **Vercel access: done.** Live at https://youmeme-cyan.vercel.app (keep the link private:
-   memes). Vercel's `VITE_SUPABASE_ANON_KEY` must be the `sb_publishable_` key, NOT sensitive.
-   Never put an `sb_secret_` key in a `VITE_` variable: it ends up in the public JS.
-2. **Web app manifest** (optional): lets Android install it as an app (needs HTTPS + icons
-   192/512 px).
-3. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
+1. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
+   commit afterwards.
+2. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
    game (65 for 8 players / 10 rounds; we have 58). New images go in a NEW migration.
-4. **Phone QA** with the `mobile-qa` skill (iPhone + Android, lock screen, refresh),
-   then the first playtest with friends.
 
 ## After the MVP (needs a CLAUDE.md update first)
 - **Text mode**, chosen by the host from a menu (images are the default since 2026-12-06).
