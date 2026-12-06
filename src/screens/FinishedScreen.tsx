@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../components/Button'
+import { ScoreRow } from '../components/ScoreRow'
 import { StatusLine } from '../components/StatusLine'
 import { playAgain } from '../lib/game'
 import { leaveRoom } from '../lib/rooms'
@@ -55,12 +56,16 @@ export function FinishedScreen({ room, players, userId, onLeft }: Props) {
 
         <ol className="score-list" aria-label="Τελική κατάταξη">
           {ranking.map((p, i) => (
-            <li key={p.id} className={`score-row ${p.id === userId ? 'score-me' : ''}`}>
-              <span className="chip-name">
-                {i + 1}. {p.nickname}
-              </span>
-              <span className="score-points">{p.score}</span>
-            </li>
+            // From 0 to the final score, after the crown and the name have landed.
+            <ScoreRow
+              key={p.id}
+              nickname={p.nickname}
+              score={p.score}
+              from={0}
+              rank={i + 1}
+              delayMs={700}
+              isMe={p.id === userId}
+            />
           ))}
         </ol>
 

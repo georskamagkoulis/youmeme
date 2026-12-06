@@ -138,15 +138,19 @@ export function ResultsScreen({ room, players, userId }: Props) {
         </ul>
 
         <ol className="score-list" aria-label="Βαθμολογία">
-          {ranking.map((p) => (
-            <ScoreRow
-              key={p.id}
-              nickname={p.nickname}
-              score={p.score}
-              gained={gained.get(p.nickname) ?? 0}
-              isMe={p.id === userId}
-            />
-          ))}
+          {ranking.map((p) => {
+            const won = gained.get(p.nickname) ?? 0
+            return (
+              <ScoreRow
+                key={p.id}
+                nickname={p.nickname}
+                score={p.score}
+                from={Math.max(0, p.score - won)}
+                gain={won}
+                isMe={p.id === userId}
+              />
+            )
+          })}
         </ol>
 
         {notice && (

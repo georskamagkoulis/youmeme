@@ -3,20 +3,25 @@ import { useCountUp } from '../hooks/useCountUp'
 interface Props {
   nickname: string
   score: number // the real score, from the server
-  gained: number // points won this round: the count starts at score - gained
+  from: number // where the count starts (score before this round, or 0)
+  gain?: number // shows a "+N" badge when above 0
+  rank?: number // shows "1." before the name
+  delayMs?: number // wait before counting, so eyes go to the winner first
   isMe: boolean
 }
 
-/** One line of the scoreboard. The score counts up and shows "+N" when it grew. */
-export function ScoreRow({ nickname, score, gained, isMe }: Props) {
-  // Wait 500ms so eyes go to the winning card first, then the scores move.
-  const shown = useCountUp(score, Math.max(0, score - gained), 600, 500)
+/** One line of a scoreboard. The score counts up from `from` to `score`. */
+export function ScoreRow({ nickname, score, from, gain = 0, rank, delayMs = 500, isMe }: Props) {
+  const shown = useCountUp(score, Math.min(from, score), 600, delayMs)
 
   return (
     <li className={`score-row ${isMe ? 'score-me' : ''}`}>
-      <span className="chip-name">{nickname}</span>
+      <span className="chip-name">
+        {rank !== undefined && `${rank}. `}
+        {nickname}
+      </span>
       <span className="score-right">
-        {gained > 0 && <span className="score-gain">+{gained}</span>}
+        {gain > 0 && <span className="score-gain">+{gain}</span>}
         <span className="score-points" aria-label={`${score} πόντοι`}>
           {shown}
         </span>

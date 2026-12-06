@@ -762,6 +762,50 @@ button.meme-card:disabled {
   overflow-wrap: anywhere;
 }
 
+/* The crown drops in and bounces once, then the name pops (starts at 250ms). */
+.winner-crown {
+  animation: crown-drop 450ms var(--ease) both;
+}
+
+.winner-name {
+  animation: name-pop 350ms var(--ease) 250ms both;
+}
+
+@keyframes crown-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-15deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(4px) rotate(5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes name-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winner-crown,
+  .winner-name {
+    animation: none;
+  }
+}
+
 /* ---------- Disconnected players ---------- */
 .chip-inactive {
   opacity: 0.45;
