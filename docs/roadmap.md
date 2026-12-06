@@ -11,7 +11,7 @@ Last updated: 2026-12-06
 - Results (8s) -> next round / finished, "play again" back to lobby (008)
 - Disconnects: heartbeats, inactive players, host hand-over, pause below 3 players,
   host can end a paused game, anyone can leave it (009)
-- SQL tests in `supabase/tests/`: scoring, rounds, disconnects, dealing (all PASS)
+- SQL tests in `supabase/tests/`: scoring, rounds, disconnects, dealing, categories (all PASS)
 - Per-player dealing: no repeats for the same player, never in two hands (010)
 - Image meme cards: 58 images in the public `memes` bucket, image UI on choose/vote/results (011).
   Source files (webp, 600px) live outside the repo in `Documents/Meme_Photos_webp`.
@@ -19,11 +19,11 @@ Last updated: 2026-12-06
 - Rounds picker (5-10) in the lobby, host only; remembers the last game's choice
 - Animations: vote cards flip in one by one (after images preload), round winner pop,
   scores count up with a "+N" badge, final screen crown drop and name pop
+- Situation categories (012): Γενικά (61) and Φοιτητές (58) from the developer's files in
+  `Documents/ErotiseisMeme` replaced the 30 drafts. Host picks one or both in the lobby.
+  Changing a situation = a NEW migration with `update ... where id = ...`.
 
 ## Next (in this order)
-0. **Situation categories** (decided 2026-12-06): Γενικά (61) and Φοιτητές (58) from the
-   developer's files replace the 30 draft situations (deleted). 012 migration, then a lobby
-   picker (one or both, mixed).
 1. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
    game (65 for 8 players / 10 rounds; we have 58). New images go in a NEW migration.
 2. **Look and feel:** logo and colours. Use the `ui-ux` skill. The developer will bring
