@@ -24,6 +24,14 @@ export async function fetchMyHand(roomId: string): Promise<MemeCard[]> {
   return (data as unknown as { meme_cards: MemeCard }[]).map((row) => row.meme_cards)
 }
 
+/**
+ * Full URL of a meme image. The database only stores the file name inside the
+ * public "memes" bucket; this builds the URL locally (no network request).
+ */
+export function memeImageUrl(fileName: string): string {
+  return supabase.storage.from('memes').getPublicUrl(fileName).data.publicUrl
+}
+
 export async function fetchSituation(id: number): Promise<string> {
   const { data, error } = await supabase.from('situation_cards').select('text').eq('id', id).single()
   if (error) throw error
@@ -58,6 +66,7 @@ export interface VoteOption {
   submissionId: string
   cardId: number
   text: string
+  imageUrl: string | null
 }
 
 /**
@@ -67,13 +76,22 @@ export interface VoteOption {
 export async function fetchVoteOptions(roomId: string, round: number): Promise<VoteOption[]> {
   const { data, error } = await supabase
     .from('submissions')
-    .select('id, card_id, meme_cards (text)')
+    .select('id, card_id, meme_cards (text, image_url)')
     .eq('room_id', roomId)
     .eq('round_number', round)
     .order('card_id')
   if (error) throw error
-  const rows = data as unknown as { id: string; card_id: number; meme_cards: { text: string } }[]
-  return rows.map((r) => ({ submissionId: r.id, cardId: r.card_id, text: r.meme_cards.text }))
+  const rows = data as unknown as {
+    id: string
+    card_id: number
+    meme_cards: { text: string; image_url: string | null }
+  }[]
+  return rows.map((r) => ({
+    submissionId: r.id,
+    cardId: r.card_id,
+    text: r.meme_cards.text,
+    imageUrl: r.meme_cards.image_url,
+  }))
 }
 
 export async function castVote(submissionId: string): Promise<void> {
@@ -91,6 +109,7 @@ export async function fetchMyVote(): Promise<string | null> {
 export interface RoundResult {
   submission_id: string
   card_text: string
+  card_image: string | null
   nickname: string
   votes: number
   is_winner: boolean

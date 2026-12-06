@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
+import { MemeCardFace } from '../components/MemeCardFace'
 import { StatusLine } from '../components/StatusLine'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
@@ -126,7 +127,7 @@ export function VoteScreen({ room }: { room: Room }) {
               <li key={o.submissionId}>
                 <button
                   type="button"
-                  className={`meme-card vote-card ${chosen ? 'meme-card-selected' : ''} ${mine ? 'vote-card-mine' : ''}`}
+                  className={`meme-card vote-card ${o.imageUrl ? 'meme-card-image' : ''} ${chosen ? 'meme-card-selected' : ''} ${mine ? 'vote-card-mine' : ''}`}
                   aria-pressed={chosen}
                   disabled={mine || locked}
                   onClick={() => {
@@ -134,7 +135,7 @@ export function VoteScreen({ room }: { room: Room }) {
                     setSelectedId(o.submissionId)
                   }}
                 >
-                  <span>{o.text}</span>
+                  <MemeCardFace text={o.text} imageUrl={o.imageUrl} />
                   {mine && <span className="vote-tag">Η δική σου</span>}
                 </button>
               </li>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
+import { MemeCardFace } from '../components/MemeCardFace'
 import { StatusLine } from '../components/StatusLine'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
@@ -103,7 +104,9 @@ export function ResultsScreen({ room, players, userId }: Props) {
         <ul className="result-list" aria-label="Κάρτες του γύρου">
           {load.results.map((r) => (
             <li key={r.submission_id} className={`result-row ${r.is_winner ? 'result-winner' : ''}`}>
-              <span className="result-text">{r.card_text}</span>
+              <span className={`result-text ${r.card_image ? 'result-image' : ''}`}>
+                <MemeCardFace text={r.card_text} imageUrl={r.card_image} />
+              </span>
               <span className="result-meta">
                 <span>
                   {r.nickname}

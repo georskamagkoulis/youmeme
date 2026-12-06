@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
+import { MemeCardFace } from '../components/MemeCardFace'
 import { StatusLine } from '../components/StatusLine'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
@@ -108,8 +109,11 @@ export function ChooseScreen({ room }: { room: Room }) {
         <p className="situation">{situation}</p>
 
         {submitted ? (
-          <div className="meme-card meme-card-sent" aria-label="Η κάρτα που έστειλες">
-            {submitted.text}
+          <div
+            className={`meme-card meme-card-sent ${submitted.image_url ? 'meme-card-image' : ''}`}
+            aria-label="Η κάρτα που έστειλες"
+          >
+            <MemeCardFace text={submitted.text} imageUrl={submitted.image_url} />
           </div>
         ) : (
           <ul className="hand" aria-label="Οι κάρτες σου">
@@ -117,7 +121,7 @@ export function ChooseScreen({ room }: { room: Room }) {
               <li key={card.id} className="hand-slot">
                 <button
                   type="button"
-                  className={`meme-card ${card.id === selectedId ? 'meme-card-selected' : ''}`}
+                  className={`meme-card ${card.image_url ? 'meme-card-image' : ''} ${card.id === selectedId ? 'meme-card-selected' : ''}`}
                   aria-pressed={card.id === selectedId}
                   disabled={expired || sending}
                   onClick={() => {
@@ -125,7 +129,7 @@ export function ChooseScreen({ room }: { room: Room }) {
                     setSelectedId(card.id)
                   }}
                 >
-                  {card.text}
+                  <MemeCardFace text={card.text} imageUrl={card.image_url} />
                 </button>
               </li>
             ))}

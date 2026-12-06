@@ -4,7 +4,8 @@
 --   * a player never gets the same card twice in a game,
 --   * a card is never in two hands at the same time,
 --   * another player MAY get a card someone else already played,
---   * with many players the game lasts much longer than with the old rule.
+--   * with many players the game lasts much longer than with the old rule,
+--   * only image cards are dealt (011).
 -- Run the WHOLE file in the Supabase SQL Editor. Fake rooms are deleted at the
 -- end. If a check fails, everything stops with an error and Postgres undoes
 -- all the test's changes automatically.
@@ -126,6 +127,12 @@ begin
 
   select phase into v_phase from public.rooms where id = v_room;
   perform pg_temp.must(v_phase = 'finished', '3 players play all 7 rounds');
+
+  perform pg_temp.must(not exists (
+    select 1 from public.hands h join public.meme_cards m on m.id = h.card_id
+    where h.room_id = v_room and m.image_url is null
+  ), 'only image cards are dealt');
+  return next 'PASS only image cards are dealt';
   return next 'PASS 3 players, 7 rounds: 7 cards each round, no repeats, never in two hands';
 
   perform pg_temp.drop_room(v_room, v_players);
@@ -152,7 +159,8 @@ declare
   v_shared  int;
   v_steps   int := 0;
 begin
-  select count(*) into v_deck from public.meme_cards;
+  -- Only image cards are dealt since 011.
+  select count(*) into v_deck from public.meme_cards where image_url is not null;
   perform pg_temp.must(v_deck >= 56, format('8 players need at least 56 cards to start (deck %s)', v_deck));
   select o_room, o_players into v_room, v_players from pg_temp.make_room('TSTDM', 8);
 
