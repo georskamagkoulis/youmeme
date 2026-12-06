@@ -8,9 +8,160 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>YouMeme</title>
     <meta name="theme-color" content="#111827" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="YouMeme" />
+    <!--
+      Splash screen. This CSS is inline on purpose: it works from the very first paint,
+      before any JS or CSS file has downloaded (so no white flash).
+      Timeline (1.5s): bubble pops in -> right eye winks -> face laughs -> name rises.
+      The default (non-animated) styles are the FINAL frame, so with reduced motion
+      people simply see the finished logo.
+    -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #111827;
+      }
+      #splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #111827;
+        transition: opacity 250ms ease;
+      }
+      #splash.splash-out {
+        opacity: 0;
+      }
+      #splash svg {
+        width: 140px;
+        height: 140px;
+        overflow: visible;
+      }
+      #splash svg * {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .splash-name {
+        margin: 0;
+        font: 800 36px/1 system-ui, sans-serif;
+        letter-spacing: -0.02em;
+        color: #f3f4f6;
+      }
+      .splash-name span {
+        color: #34d399;
+      }
+      .s-eye-open {
+        opacity: 0;
+      }
+      /* The mouth grows downwards from its top edge (needs the #splash id to beat the rule above). */
+      #splash .s-mouth {
+        transform-origin: top;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .s-face {
+          animation:
+            s-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
+            s-laugh 400ms ease-in-out 950ms;
+        }
+        .s-eye-open {
+          animation: s-open-eyes 950ms step-end both;
+        }
+        .s-eye-open.s-right {
+          animation:
+            s-open-eyes 950ms step-end both,
+            s-wink 260ms ease-in-out 550ms;
+        }
+        .s-eye-happy {
+          animation: s-show 950ms step-end both;
+        }
+        .s-mouth {
+          animation: s-mouth 1350ms ease-out both;
+        }
+        .s-sparkle {
+          animation: s-twinkle 500ms ease-out 950ms both;
+        }
+        .splash-name {
+          animation: s-rise 400ms ease-out 500ms both;
+        }
+      }
+
+      @keyframes s-pop {
+        from { transform: scale(0.3); opacity: 0; }
+        70% { transform: scale(1.08); opacity: 1; }
+        to { transform: scale(1); }
+      }
+      /* Open round eyes until 0.95s, then they disappear. */
+      @keyframes s-open-eyes {
+        from { opacity: 1; }
+        to { opacity: 0; }
+      }
+      /* Happy ^ ^ eyes hidden until 0.95s, then they appear. */
+      @keyframes s-show {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      /* The wink: the right eye squashes shut and opens again. */
+      @keyframes s-wink {
+        0%, 100% { transform: scaleY(1); }
+        40%, 60% { transform: scaleY(0.1); }
+      }
+      /* Small smile -> big open laugh. */
+      @keyframes s-mouth {
+        0%, 70% { transform: scale(0.5, 0.35); }
+        85% { transform: scale(1.1, 1.2); }
+        to { transform: scale(1); }
+      }
+      /* The whole face shakes with laughter. */
+      @keyframes s-laugh {
+        0%, 100% { transform: rotate(0) translateY(0); }
+        25% { transform: rotate(-5deg) translateY(-3px); }
+        50% { transform: rotate(4deg) translateY(0); }
+        75% { transform: rotate(-3deg) translateY(-2px); }
+      }
+      @keyframes s-twinkle {
+        from { transform: scale(0) rotate(-90deg); }
+        60% { transform: scale(1.4) rotate(0); }
+        to { transform: scale(1) rotate(0); }
+      }
+      @keyframes s-rise {
+        from { transform: translateY(16px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- React replaces everything inside #root when the app is ready (see src/main.tsx). -->
+      <div id="splash" role="status" aria-label="Φορτώνει το YouMeme">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <g class="s-face">
+            <path
+              class="s-bubble"
+              d="M70 18 H30 Q18 18 18 30 V84 L32 74 H70 Q82 74 82 62 V32"
+              fill="none"
+              stroke="#34d399"
+              stroke-width="6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="s-eye-open" cx="38" cy="40" r="4.5" fill="#60a5fa" />
+            <circle class="s-eye-open s-right" cx="62" cy="40" r="4.5" fill="#60a5fa" />
+            <path class="s-eye-happy" d="M32 43 Q38 33 44 43" fill="none" stroke="#60a5fa" stroke-width="5" stroke-linecap="round" />
+            <path class="s-eye-happy" d="M56 43 Q62 33 68 43" fill="none" stroke="#60a5fa" stroke-width="5" stroke-linecap="round" />
+            <path class="s-mouth" d="M34 51 H66 A16 14 0 0 1 34 51 Z" fill="#34d399" />
+          </g>
+          <path class="s-sparkle" d="M86 4 Q87.6 11.4 95 13 Q87.6 14.6 86 22 Q84.4 14.6 77 13 Q84.4 11.4 86 4 Z" fill="#34d399" />
+        </svg>
+        <p class="splash-name">You<span>Meme</span></p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
