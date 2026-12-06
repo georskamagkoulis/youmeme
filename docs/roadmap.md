@@ -11,15 +11,15 @@ Last updated: 2026-12-06
 - Results (8s) -> next round / finished, "play again" back to lobby (008)
 - Disconnects: heartbeats, inactive players, host hand-over, pause below 3 players,
   host can end a paused game, anyone can leave it (009)
-- SQL tests in `supabase/tests/`: scoring, rounds, disconnects (all PASS)
+- SQL tests in `supabase/tests/`: scoring, rounds, disconnects, dealing (all PASS)
+- Per-player dealing: no repeats for the same player, never in two hands (010)
+- Image meme cards: 58 images in the public `memes` bucket, image UI on choose/vote/results (011).
+  Source files (webp, 600px) live outside the repo in `Documents/Meme_Photos_webp`.
+  012 and 059 were left out (jokes about real abuse cases). Blurry low-res: 015, 030, 042, 047.
 
 ## Next (in this order)
-1. **Image meme cards** (decided 2026-12-06): the developer's 60 meme photos replace the text cards.
-   - 010: new dealing rule. A player never gets back a card they held in this game, another
-     player may. A card is never in two hands at once. Deck needs `7 * players + rounds - 1`
-     cards: 41 for 5 players / 7 rounds, 65 for 8 players / 10 rounds.
-   - 011: Storage bucket for the images, image cards seed, only image cards are dealt.
-     Choose and vote screens show the image.
+1. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
+   game (65 for 8 players / 10 rounds; we have 58). New images go in a NEW migration.
 2. **Rounds picker (5-10) in the lobby** for the host. The server already accepts `p_total_rounds`.
 3. **Look and feel:** logo, colours, animations (reveal flip, winner highlight, score count-up).
    Use the `ui-ux` skill. The developer will bring reference images or apps.
