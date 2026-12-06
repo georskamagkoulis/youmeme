@@ -28,6 +28,7 @@ Greek multiplayer party game for 3-8 friends in the same room. Each player joins
 - 3-8 players per room. Host creates a room and gets a 5-character code (uppercase letters and digits, no 0/O/1/I). Others join with the code.
 - Host starts the game when at least 3 players are connected.
 - Default 7 rounds (host can change 5-10). Each round has one situation card (text).
+- Situation categories: Γενικά (`general`) and Φοιτητές (`students`). In the lobby the host picks one or both (both = mixed together); default Γενικά. Every category needs at least 10 situations. Meme cards are shared by all categories.
 - Each player holds 7 meme cards. In the MVP the cards are meme images chosen by the developer (the text cards stay in the database for a later text mode). After each round the hand is refilled to 7 with random cards from the pool.
 - Dealing: a player never gets a card they already held in this game, but another player may get it. A card is never in two hands at the same time (so two identical cards never appear in one vote).
 - Choose phase: every player secretly submits exactly one card. Timer 45 seconds; players who miss it get a random card from their hand.
@@ -47,7 +48,8 @@ Greek multiplayer party game for 3-8 friends in the same room. Each player joins
 - Disconnected players are marked inactive, not removed. Game continues if >= 3 active players remain; otherwise pause and wait.
 
 ## Data model (draft, adjust with migrations)
-- `rooms` (id, code, host_player_id, phase, round_number, total_rounds, current_situation_id, phase_ends_at, created_at)
+- `rooms` (id, code, host_player_id, phase, round_number, total_rounds, categories text[], current_situation_id, phase_ends_at, created_at)
+- `categories` (id text, e.g. 'general', name, sort_order); every `situation_cards` row has a `category_id`
 - `players` (id = auth user id, room_id, nickname, score, is_active, joined_at)
 - `situation_cards` (id, text) and `meme_cards` (id, text, image_url nullable) - seed data in Greek. For image cards, `text` is a short description used as alt text.
 - `hands` (room_id, player_id, card_id, used boolean), primary key (room_id, player_id, card_id)

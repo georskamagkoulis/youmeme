@@ -21,6 +21,9 @@ Last updated: 2026-12-06
   scores count up with a "+N" badge, final screen crown drop and name pop
 
 ## Next (in this order)
+0. **Situation categories** (decided 2026-12-06): Γενικά (61) and Φοιτητές (58) from the
+   developer's files replace the 30 draft situations (deleted). 012 migration, then a lobby
+   picker (one or both, mixed).
 1. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
    game (65 for 8 players / 10 rounds; we have 58). New images go in a NEW migration.
 2. **Look and feel:** logo and colours. Use the `ui-ux` skill. The developer will bring
@@ -32,7 +35,8 @@ Last updated: 2026-12-06
 - **Text mode**, chosen by the host from a menu (images are the default since 2026-12-06).
 - **Own or free-to-use images** before any public release (the current memes are fine only
   for a private game among friends).
-- **Card categories** (e.g. rap). Needs a categories table and a room setting.
+- **More categories** (e.g. 18+, football): only new rows in `categories` + situations.
+- **Meme cards per category**, if ever wanted (now all memes are shared).
 
 ## Known limits / notes
 - A migration that already ran is never edited: fixes go in a new migration file.
