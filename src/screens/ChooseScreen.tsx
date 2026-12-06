@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { MemeCardFace } from '../components/MemeCardFace'
+import { GameTopBar } from '../components/GameTopBar'
+import { SituationBox } from '../components/SituationBox'
 import { StatusLine } from '../components/StatusLine'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
 import { useCountdown } from '../hooks/useCountdown'
 import { fetchMyHand, fetchMySubmission, fetchSituation, submitCard } from '../lib/game'
 import { errorMessage } from '../lib/errors'
-import type { MemeCard, Room } from '../lib/types'
+import type { MemeCard, Player, Room } from '../lib/types'
 
 const CHOOSE_SECONDS = 45
 
@@ -17,7 +19,13 @@ type Load =
   | { status: 'ready'; situation: string; hand: MemeCard[]; submitted: MemeCard | null }
   | { status: 'error'; message: string }
 
-export function ChooseScreen({ room }: { room: Room }) {
+interface Props {
+  room: Room
+  players: Player[] // for my points in the top bar
+  userId: string
+}
+
+export function ChooseScreen({ room, players, userId }: Props) {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0) // bump to retry
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -95,18 +103,23 @@ export function ChooseScreen({ room }: { room: Room }) {
   let status: string
   if (submitted) status = 'Στάλθηκε! Περιμένουμε τους άλλους…'
   else if (expired) status = 'Τέλος χρόνου!'
-  else status = 'Διάλεξε κάρτα'
+  else status = 'Διάλεξε την κάρτα σου'
+
+  const myPoints = players.find((p) => p.id === userId)?.score ?? 0
 
   return (
-    <div className="screen">
-      <StatusLine>
-        Γύρος {room.round_number}/{room.total_rounds} · {status}
-      </StatusLine>
+    <div className="screen screen-game">
+      <GameTopBar round={room.round_number} totalRounds={room.total_rounds} points={myPoints} />
 
       <Timer secondsLeft={secondsLeft} totalSeconds={CHOOSE_SECONDS} />
 
-      <div className="screen-body">
-        <p className="situation">{situation}</p>
+      <div className="screen-body screen-body-game">
+        <SituationBox text={situation} />
+
+        {/* The state line: what you should do now. */}
+        <p className="section-label" role="status" aria-live="polite">
+          {status}
+        </p>
 
         {submitted ? (
           <div

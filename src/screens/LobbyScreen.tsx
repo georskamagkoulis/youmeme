@@ -116,8 +116,8 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   // The game started (for everyone at once, via Realtime): show the choose screen.
   // Fewer than 3 connected during a game: everyone sees the pause screen.
   if (room.paused_seconds !== null) return <PausedScreen room={room} players={players} userId={userId} onLeft={onLeft} />
-  if (room.phase === 'choose') return <ChooseScreen room={room} />
-  if (room.phase === 'vote') return <VoteScreen room={room} />
+  if (room.phase === 'choose') return <ChooseScreen room={room} players={players} userId={userId} />
+  if (room.phase === 'vote') return <VoteScreen room={room} players={players} userId={userId} />
   if (room.phase === 'results') return <ResultsScreen room={room} players={players} userId={userId} />
   if (room.phase === 'finished') return <FinishedScreen room={room} players={players} userId={userId} onLeft={onLeft} />
   const isHost = room.host_player_id === userId

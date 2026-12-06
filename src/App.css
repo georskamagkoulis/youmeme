@@ -343,30 +343,93 @@
   background: var(--danger);
 }
 
-/* ---------- Choose phase: situation + hand ---------- */
+/* ---------- Game screens: top bar, situation box, state label ---------- */
+/*
+ * Choose and vote screens are exactly one screen tall: the top bar, timer and
+ * button stay put, and only the cards scroll (min-height: 0 lets a flex child
+ * shrink below its content so overflow can kick in).
+ */
+.screen-game {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.screen-body-game {
+  min-height: 0;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+}
+
+.game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.game-round {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.points-pill {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.situation-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
 .situation {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(1.4rem, 6.5vw, 1.9rem);
-  line-height: 1.2;
-  text-align: center;
+  font-size: clamp(1.25rem, 5.5vw, 1.6rem);
+  line-height: 1.25;
 }
 
-/* Horizontal swipe: the only scrolling area on game screens. */
+.section-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* Vote cards: same idea as the hand, they scroll if 8 cards do not fit. */
+.screen-body-game .vote-list {
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+  padding: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The hand: 2 columns, scrolls down (7 cards). The only scrolling area. */
 .hand {
-  display: flex;
-  gap: var(--space-2);
-  margin: 0 calc(-1 * var(--space-3));
-  padding: var(--space-2) var(--space-3);
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 2px; /* room for the selected border */
   list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.hand::-webkit-scrollbar {
-  display: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .meme-card {
@@ -393,9 +456,13 @@
 
 /* ---------- Choose phase: selecting and sending a card ---------- */
 .hand-slot {
-  flex: 0 0 70%;
   display: flex;
-  scroll-snap-align: center;
+}
+
+/* Square-ish tiles like the example (10:9). */
+.hand .meme-card {
+  aspect-ratio: 10 / 9;
+  min-height: 0;
 }
 
 button.meme-card {
@@ -423,9 +490,9 @@ button.meme-card:disabled .meme-img {
   filter: brightness(0.55);
 }
 
+/* Selected = 2px primary border (no lift: it would be cut off in the scrolling grid). */
 .meme-card-selected {
   border-color: var(--primary);
-  transform: translateY(-6px);
 }
 
 .meme-card-sent {
@@ -437,9 +504,6 @@ button.meme-card:disabled .meme-img {
 @media (prefers-reduced-motion: reduce) {
   button.meme-card {
     transition: none;
-  }
-  .meme-card-selected {
-    transform: none;
   }
 }
 
@@ -707,10 +771,6 @@ button.meme-card:disabled .meme-img {
 .meme-card-image {
   padding: var(--space-1, 4px);
   background: var(--card);
-}
-
-.hand .meme-card-image {
-  height: min(50vh, 360px);
 }
 
 .meme-card-sent.meme-card-image {

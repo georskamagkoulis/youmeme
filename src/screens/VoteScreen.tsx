@@ -3,6 +3,8 @@ import type { CSSProperties } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { MemeCardFace } from '../components/MemeCardFace'
+import { GameTopBar } from '../components/GameTopBar'
+import { SituationBox } from '../components/SituationBox'
 import { StatusLine } from '../components/StatusLine'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
@@ -18,7 +20,7 @@ import {
 } from '../lib/game'
 import type { VoteOption } from '../lib/game'
 import { errorMessage } from '../lib/errors'
-import type { Room } from '../lib/types'
+import type { Player, Room } from '../lib/types'
 
 const VOTE_SECONDS = 30
 
@@ -33,7 +35,13 @@ type Load =
     }
   | { status: 'error'; message: string }
 
-export function VoteScreen({ room }: { room: Room }) {
+interface Props {
+  room: Room
+  players: Player[] // for my points in the top bar
+  userId: string
+}
+
+export function VoteScreen({ room, players, userId }: Props) {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -121,16 +129,20 @@ export function VoteScreen({ room }: { room: Room }) {
   else if (expired) status = 'Τέλος χρόνου!'
   else status = 'Ποιο είναι το πιο αστείο;'
 
+  const myPoints = players.find((p) => p.id === userId)?.score ?? 0
+
   return (
-    <div className="screen">
-      <StatusLine>
-        Γύρος {room.round_number}/{room.total_rounds} · {status}
-      </StatusLine>
+    <div className="screen screen-game">
+      <GameTopBar round={room.round_number} totalRounds={room.total_rounds} points={myPoints} />
 
       <Timer secondsLeft={secondsLeft} totalSeconds={VOTE_SECONDS} />
 
-      <div className="screen-body">
-        <p className="situation situation-small">{situation}</p>
+      <div className="screen-body screen-body-game">
+        <SituationBox text={situation} small />
+
+        <p className="section-label" role="status" aria-live="polite">
+          {status}
+        </p>
 
         <ul className="vote-list" aria-label="Κάρτες για ψήφο">
           {options.map((o, index) => {

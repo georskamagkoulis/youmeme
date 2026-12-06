@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { MemeCardFace } from '../components/MemeCardFace'
+import { GameTopBar } from '../components/GameTopBar'
 import { StatusLine } from '../components/StatusLine'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
@@ -107,16 +108,19 @@ export function ResultsScreen({ room, players, userId }: Props) {
 
   const ranking = [...players].sort((a, b) => b.score - a.score || a.nickname.localeCompare(b.nickname))
   const gained = pointsThisRound(load.results)
+  const myPoints = players.find((p) => p.id === userId)?.score ?? 0
 
   return (
     <div className="screen">
-      <StatusLine>
-        Γύρος {room.round_number}/{room.total_rounds} · Αποτελέσματα
-      </StatusLine>
+      <GameTopBar round={room.round_number} totalRounds={room.total_rounds} points={myPoints} />
 
       <Timer secondsLeft={secondsLeft} totalSeconds={RESULTS_SECONDS} />
 
       <div className="screen-body screen-body-top">
+        <p className="section-label" role="status" aria-live="polite">
+          Αποτελέσματα γύρου
+        </p>
+
         <ul className="result-list" aria-label="Κάρτες του γύρου">
           {load.results.map((r) => (
             <li key={r.submission_id} className={`result-row ${r.is_winner ? 'result-winner' : ''}`}>
