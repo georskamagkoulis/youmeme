@@ -40,3 +40,7 @@ export interface HandCard {
 
 export const MIN_PLAYERS = 3
 export const MAX_PLAYERS = 8
+
+// Same limits as the server check in start_game (and the rooms table).
+export const MIN_ROUNDS = 5
+export const MAX_ROUNDS = 10

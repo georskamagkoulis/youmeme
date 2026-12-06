@@ -504,6 +504,76 @@ button.meme-card:disabled {
   font-size: 1.05rem;
 }
 
+/* ---------- Lobby: rounds picker (host only) ---------- */
+.rounds-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.rounds-options {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-1, 4px);
+}
+
+.rounds-option {
+  position: relative; /* keeps the hidden input inside the button */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 150ms var(--ease);
+}
+
+/* The real radio stays for screen readers and keyboards, but is invisible. */
+.rounds-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.rounds-option:active {
+  transform: scale(0.95);
+}
+
+.rounds-option:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.rounds-option-on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.rounds-picker:disabled .rounds-option {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rounds-option {
+    transition: none;
+  }
+}
+
 /* ---------- Image meme cards ---------- */
 /* "contain" never crops: multi-panel memes stay readable. */
 .meme-img {

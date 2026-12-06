@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { PlayerChip } from '../components/PlayerChip'
+import { RoundsPicker } from '../components/RoundsPicker'
 import { StatusLine } from '../components/StatusLine'
 import { useHeartbeat } from '../hooks/useHeartbeat'
 import { useLobby } from '../hooks/useLobby'
@@ -52,6 +53,9 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const [leaving, setLeaving] = useState(false)
   const [notice, setNotice] = useState<string | null>(null) // error, e.g. leaving failed
   const [starting, setStarting] = useState(false)
+  // null = host has not picked yet: use the room's last value (7 for a new room,
+  // the previous game's choice after "play again").
+  const [pickedRounds, setPickedRounds] = useState<number | null>(null)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
   useEffect(() => {
@@ -101,6 +105,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const count = players.filter((p) => p.is_active).length // the server only counts connected players
   const enough = count >= MIN_PLAYERS
   const emptySeats = Math.max(0, MIN_PLAYERS - players.length)
+  const rounds = pickedRounds ?? room.total_rounds
 
   let status: string
   if (!enough) status = `Περιμένουμε παίκτες (${count}/${MIN_PLAYERS})`
@@ -125,7 +130,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
     setStarting(true)
     setNotice(null)
     try {
-      await startGame()
+      await startGame(rounds) // the server checks 5-10 again
       // No navigation here: the room update arrives via Realtime and switches the screen.
     } catch (err) {
       setNotice(errorMessage(err))
@@ -181,6 +186,8 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
             <PlayerChip key={`empty-${i}`} />
           ))}
         </ul>
+
+        {isHost && <RoundsPicker value={rounds} disabled={starting} onChange={setPickedRounds} />}
 
         {notice && (
           <p className="form-error" role="alert">
