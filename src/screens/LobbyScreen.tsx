@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { PlayerChip } from '../components/PlayerChip'
+import { CategoryPicker } from '../components/CategoryPicker'
 import { RoundsPicker } from '../components/RoundsPicker'
 import { StatusLine } from '../components/StatusLine'
 import { useHeartbeat } from '../hooks/useHeartbeat'
 import { useLobby } from '../hooks/useLobby'
 import { leaveRoom } from '../lib/rooms'
-import { startGame } from '../lib/game'
+import { fetchCategories, startGame } from '../lib/game'
 import { ChooseScreen } from './ChooseScreen'
 import { FinishedScreen } from './FinishedScreen'
 import { PausedScreen } from './PausedScreen'
@@ -15,6 +16,7 @@ import { ResultsScreen } from './ResultsScreen'
 import { VoteScreen } from './VoteScreen'
 import { errorMessage } from '../lib/errors'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../lib/types'
+import type { Category } from '../lib/types'
 
 interface Props {
   roomId: string
@@ -56,11 +58,28 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   // null = host has not picked yet: use the room's last value (7 for a new room,
   // the previous game's choice after "play again").
   const [pickedRounds, setPickedRounds] = useState<number | null>(null)
+  // Same idea for categories: null = use the room's last choice (Γενικά for a new room).
+  const [pickedCategories, setPickedCategories] = useState<string[] | null>(null)
+  const [allCategories, setAllCategories] = useState<Category[]>([])
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
   useEffect(() => {
     const pending = timers.current
     return () => pending.forEach(clearTimeout)
+  }, [])
+
+  // The category names for the picker. If this fails the picker is simply not
+  // shown and the game starts with the room's current categories.
+  useEffect(() => {
+    let cancelled = false
+    fetchCategories()
+      .then((list) => {
+        if (!cancelled) setAllCategories(list)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // Room deleted, or we are no longer a member: go back home.
@@ -106,6 +125,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const enough = count >= MIN_PLAYERS
   const emptySeats = Math.max(0, MIN_PLAYERS - players.length)
   const rounds = pickedRounds ?? room.total_rounds
+  const categories = pickedCategories ?? room.categories
 
   let status: string
   if (!enough) status = `Περιμένουμε παίκτες (${count}/${MIN_PLAYERS})`
@@ -130,7 +150,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
     setStarting(true)
     setNotice(null)
     try {
-      await startGame(rounds) // the server checks 5-10 again
+      await startGame(rounds, categories) // the server checks both again
       // No navigation here: the room update arrives via Realtime and switches the screen.
     } catch (err) {
       setNotice(errorMessage(err))
@@ -186,6 +206,15 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
             <PlayerChip key={`empty-${i}`} />
           ))}
         </ul>
+
+        {isHost && allCategories.length > 1 && (
+          <CategoryPicker
+            categories={allCategories}
+            value={categories}
+            disabled={starting}
+            onChange={setPickedCategories}
+          />
+        )}
 
         {isHost && <RoundsPicker value={rounds} disabled={starting} onChange={setPickedRounds} />}
 

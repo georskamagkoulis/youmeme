@@ -9,9 +9,16 @@ export interface Room {
   phase: Phase
   round_number: number
   total_rounds: number
+  categories: string[] // category ids the host picked, e.g. ['general', 'students']
   current_situation_id: number | null
   phase_ends_at: string | null
   paused_seconds: number | null // not null = paused (fewer than 3 active players)
+}
+
+/** A situation category (row of the `categories` table). */
+export interface Category {
+  id: string
+  name: string
 }
 
 export interface Player {

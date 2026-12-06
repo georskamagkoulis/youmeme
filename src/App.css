@@ -621,7 +621,33 @@ button.meme-card:disabled {
   transition: transform 150ms var(--ease);
 }
 
-/* The real radio stays for screen readers and keyboards, but is invisible. */
+/* Categories reuse the same button look, in 2 wide columns. */
+.category-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.category-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1, 4px);
+}
+
+.category-options .rounds-option {
+  font-size: 1.05rem;
+}
+
+.category-picker:disabled .rounds-option {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* The real radio/checkbox stays for screen readers and keyboards, but is invisible. */
 .rounds-option input {
   position: absolute;
   opacity: 0;

@@ -1,10 +1,17 @@
 import { supabase } from './supabase'
-import type { MemeCard } from './types'
+import type { Category, MemeCard } from './types'
 
-/** Host only. The server checks host, phase and player count; we just call it. */
-export async function startGame(totalRounds = 7): Promise<void> {
-  const { error } = await supabase.rpc('start_game', { p_total_rounds: totalRounds })
+/** Host only. The server checks host, phase, player count, rounds and categories; we just call it. */
+export async function startGame(totalRounds: number, categories: string[]): Promise<void> {
+  const { error } = await supabase.rpc('start_game', { p_total_rounds: totalRounds, p_categories: categories })
   if (error) throw error
+}
+
+/** All situation categories, in the order the lobby shows them. */
+export async function fetchCategories(): Promise<Category[]> {
+  const { data, error } = await supabase.from('categories').select('id, name').order('sort_order')
+  if (error) throw error
+  return data as Category[]
 }
 
 /**
