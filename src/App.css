@@ -469,6 +469,34 @@ button.meme-card:disabled {
   font-weight: 600;
 }
 
+/*
+ * Reveal: the cards turn over one after another, like playing cards.
+ * Each card starts edge-on (rotated 90deg, invisible) and dark, then turns
+ * to face us. The delay grows with --i (0, 1, 2…), set inline by VoteScreen.
+ * "both" keeps a card hidden while it waits for its turn.
+ */
+.vote-reveal {
+  animation: card-flip 350ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 120ms);
+}
+
+@keyframes card-flip {
+  from {
+    transform: perspective(600px) rotateY(90deg) scale(0.9);
+    filter: brightness(0.3);
+  }
+  to {
+    transform: perspective(600px) rotateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vote-reveal {
+    animation: none;
+  }
+}
+
 /* ---------- Results phase ---------- */
 .screen-body-top {
   justify-content: flex-start;

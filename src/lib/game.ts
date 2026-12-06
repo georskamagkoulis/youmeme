@@ -32,6 +32,28 @@ export function memeImageUrl(fileName: string): string {
   return supabase.storage.from('memes').getPublicUrl(fileName).data.publicUrl
 }
 
+/**
+ * Downloads images before they are shown, so the reveal animation turns over
+ * real pictures and not empty boxes. Never fails and never waits longer than
+ * maxMs: on a slow network the screen opens anyway and images load as usual.
+ */
+export function preloadImages(urls: string[], maxMs = 2500): Promise<void> {
+  const all = Promise.all(
+    urls.map(
+      (url) =>
+        new Promise<void>((resolve) => {
+          const img = new Image()
+          img.onload = () => resolve()
+          img.onerror = () => resolve() // a broken image must not block the game
+          img.src = url
+        }),
+    ),
+  )
+  const timeout = new Promise<void>((resolve) => setTimeout(resolve, maxMs))
+  // race = whichever finishes first: all images, or the time limit.
+  return Promise.race([all.then(() => undefined), timeout])
+}
+
 export async function fetchSituation(id: number): Promise<string> {
   const { data, error } = await supabase.from('situation_cards').select('text').eq('id', id).single()
   if (error) throw error

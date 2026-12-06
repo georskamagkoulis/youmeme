@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { MemeCardFace } from '../components/MemeCardFace'
@@ -6,7 +7,15 @@ import { StatusLine } from '../components/StatusLine'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
 import { useCountdown } from '../hooks/useCountdown'
-import { castVote, fetchMySubmission, fetchMyVote, fetchSituation, fetchVoteOptions } from '../lib/game'
+import {
+  castVote,
+  fetchMySubmission,
+  fetchMyVote,
+  fetchSituation,
+  fetchVoteOptions,
+  memeImageUrl,
+  preloadImages,
+} from '../lib/game'
 import type { VoteOption } from '../lib/game'
 import { errorMessage } from '../lib/errors'
 import type { Room } from '../lib/types'
@@ -41,7 +50,11 @@ export function VoteScreen({ room }: { room: Room }) {
 
     Promise.all([
       fetchSituation(situationId),
-      fetchVoteOptions(room.id, room.round_number),
+      // Wait for the pictures too, so the cards flip with their images already there.
+      fetchVoteOptions(room.id, room.round_number).then(async (options) => {
+        await preloadImages(options.flatMap((o) => (o.imageUrl ? [memeImageUrl(o.imageUrl)] : [])))
+        return options
+      }),
       fetchMySubmission(),
       fetchMyVote(),
     ])
@@ -120,11 +133,12 @@ export function VoteScreen({ room }: { room: Room }) {
         <p className="situation situation-small">{situation}</p>
 
         <ul className="vote-list" aria-label="Κάρτες για ψήφο">
-          {options.map((o) => {
+          {options.map((o, index) => {
             const mine = o.cardId === myCardId
             const chosen = o.submissionId === (votedFor ?? selectedId)
             return (
-              <li key={o.submissionId}>
+              // --i = position in the list: the CSS uses it to flip the cards one after another.
+              <li key={o.submissionId} className="vote-reveal" style={{ '--i': index } as CSSProperties}>
                 <button
                   type="button"
                   className={`meme-card vote-card ${o.imageUrl ? 'meme-card-image' : ''} ${chosen ? 'meme-card-selected' : ''} ${mine ? 'vote-card-mine' : ''}`}
