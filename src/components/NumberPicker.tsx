@@ -1,29 +1,31 @@
-import { MAX_ROUNDS, MIN_ROUNDS } from '../lib/types'
-
 interface Props {
+  legend: string // e.g. "Γύροι"
+  name: string // radio group name, unique per screen (e.g. "rounds")
+  min: number
+  max: number
   value: number
   disabled?: boolean
-  onChange: (rounds: number) => void
+  onChange: (value: number) => void
 }
 
-// [5, 6, 7, 8, 9, 10]
-const OPTIONS = Array.from({ length: MAX_ROUNDS - MIN_ROUNDS + 1 }, (_, i) => MIN_ROUNDS + i)
-
 /**
- * Host only: how many rounds the next game has. One tap per choice.
+ * Pick one number from min to max with one tap (rounds 5-10, players 3-8).
  * Real radio buttons (hidden, styled through their label), so screen readers
- * and keyboards treat it as "pick one of six".
+ * and keyboards treat it as "pick one of these".
  */
-export function RoundsPicker({ value, disabled = false, onChange }: Props) {
+export function NumberPicker({ legend, name, min, max, value, disabled = false, onChange }: Props) {
+  // e.g. min 5, max 10 -> [5, 6, 7, 8, 9, 10]
+  const options = Array.from({ length: max - min + 1 }, (_, i) => min + i)
+
   return (
     <fieldset className="rounds-picker" disabled={disabled}>
-      <legend className="field-label">Γύροι</legend>
+      <legend className="field-label">{legend}</legend>
       <div className="rounds-options">
-        {OPTIONS.map((n) => (
+        {options.map((n) => (
           <label key={n} className={`rounds-option ${n === value ? 'rounds-option-on' : ''}`}>
             <input
               type="radio"
-              name="rounds"
+              name={name}
               value={n}
               checked={n === value}
               onChange={() => {

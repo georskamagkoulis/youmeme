@@ -128,6 +128,12 @@
   font-size: 0.95rem;
 }
 
+/* A small green button (e.g. "Αλλαγή" in the settings card): normal tap height. */
+.btn-primary.btn-small {
+  min-height: var(--tap);
+  padding-inline: var(--space-3);
+}
+
 /* ---------- Form fields ---------- */
 .field {
   display: flex;
@@ -187,26 +193,53 @@
   font-size: 0.95rem;
 }
 
-/* ---------- Lobby: room card ---------- */
-.room-card {
+/* ---------- Lobby: room code, top left, with a copy icon ---------- */
+.room-header {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  margin-bottom: var(--space-3);
+}
+
+/* "Κωδικός" and the code sit on the same text baseline. */
+.room-code-line {
+  display: inline-flex;
+  align-items: baseline;
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--card);
 }
 
 .room-code {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(3rem, 17vw, 4.25rem);
-  letter-spacing: 0.12em;
-  line-height: 1.1;
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
   color: var(--primary);
   font-variant-numeric: tabular-nums;
   user-select: all;
+}
+
+.room-header .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: var(--tap); /* still a 48px tap area */
+  min-height: var(--tap);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.room-header .icon-btn:active {
+  background: var(--card);
+}
+
+.copy-feedback {
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 /* ---------- Lobby: sections (players, settings) ---------- */
@@ -219,13 +252,74 @@
 .section-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Settings screen: title with a close ✕ on the right. */
+.settings-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.settings-header .status-line {
+  flex: 1;
+  margin: 0;
+}
+
+.icon-btn {
+  flex-shrink: 0;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon-btn:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* Settings summary: everyone sees it, only the host gets "Αλλαγή". */
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.settings-summary {
+  margin: 0;
+  font-weight: 700;
 }
 
 .section-count {
   color: var(--text-muted);
+  font-size: 0.9rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.section-waiting {
+  color: var(--accent);
 }
 
 /* ---------- Players: avatar + name ---------- */

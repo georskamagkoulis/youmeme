@@ -10,6 +10,7 @@ export interface Room {
   round_number: number
   total_rounds: number
   categories: string[] // category ids the host picked, e.g. ['general', 'students']
+  max_players: number // 3-8, set by the host in the game settings
   current_situation_id: number | null
   phase_ends_at: string | null
   paused_seconds: number | null // not null = paused (fewer than 3 active players)

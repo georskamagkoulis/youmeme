@@ -7,6 +7,16 @@ export async function startGame(totalRounds: number, categories: string[]): Prom
   if (error) throw error
 }
 
+/** Host only, in the lobby. The server checks everything; Realtime shows the change to all. */
+export async function updateSettings(totalRounds: number, categories: string[], maxPlayers: number): Promise<void> {
+  const { error } = await supabase.rpc('update_settings', {
+    p_total_rounds: totalRounds,
+    p_categories: categories,
+    p_max_players: maxPlayers,
+  })
+  if (error) throw error
+}
+
 /** All situation categories, in the order the lobby shows them. */
 export async function fetchCategories(): Promise<Category[]> {
   const { data, error } = await supabase.from('categories').select('id, name').order('sort_order')

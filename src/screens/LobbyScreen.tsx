@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { PlayerChip } from '../components/PlayerChip'
-import { CategoryPicker } from '../components/CategoryPicker'
-import { RoundsPicker } from '../components/RoundsPicker'
 import { StatusLine } from '../components/StatusLine'
 import { useHeartbeat } from '../hooks/useHeartbeat'
 import { useLobby } from '../hooks/useLobby'
@@ -12,10 +10,11 @@ import { fetchCategories, startGame } from '../lib/game'
 import { ChooseScreen } from './ChooseScreen'
 import { FinishedScreen } from './FinishedScreen'
 import { PausedScreen } from './PausedScreen'
+import { SettingsScreen } from './SettingsScreen'
 import { ResultsScreen } from './ResultsScreen'
 import { VoteScreen } from './VoteScreen'
 import { errorMessage } from '../lib/errors'
-import { MAX_PLAYERS, MIN_PLAYERS } from '../lib/types'
+import { MIN_PLAYERS } from '../lib/types'
 import type { Category } from '../lib/types'
 
 interface Props {
@@ -47,19 +46,33 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** The familiar "copy" icon: two overlapping rounded squares. */
+function CopyIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="9" y="9" width="12" height="12" rx="2.5" />
+      <path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5V4.5A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" />
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  )
+}
+
 export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const { state, reload } = useLobby(roomId)
   useHeartbeat(roomId) // in every phase, so the server knows who is still here
-  const [shareResult, setShareResult] = useState<'copied' | 'failed' | null>(null)
+  const [copyResult, setCopyResult] = useState<'copied' | 'failed' | null>(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [notice, setNotice] = useState<string | null>(null) // error, e.g. leaving failed
   const [starting, setStarting] = useState(false)
-  // null = host has not picked yet: use the room's last value (7 for a new room,
-  // the previous game's choice after "play again").
-  const [pickedRounds, setPickedRounds] = useState<number | null>(null)
-  // Same idea for categories: null = use the room's last choice (Γενικά for a new room).
-  const [pickedCategories, setPickedCategories] = useState<string[] | null>(null)
+  const [showSettings, setShowSettings] = useState(false) // host opened "Ρυθμίσεις παιχνιδιού"
   const [allCategories, setAllCategories] = useState<Category[]>([])
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
@@ -68,8 +81,8 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
     return () => pending.forEach(clearTimeout)
   }, [])
 
-  // The category names for the picker. If this fails the picker is simply not
-  // shown and the game starts with the room's current categories.
+  // Category names for the settings card and screen. If this fails we show the
+  // ids and the settings screen simply hides the category picker.
   useEffect(() => {
     let cancelled = false
     fetchCategories()
@@ -135,34 +148,35 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const isHost = room.host_player_id === userId
   const count = players.filter((p) => p.is_active).length // the server only counts connected players
   const enough = count >= MIN_PLAYERS
-  const missing = Math.max(0, MIN_PLAYERS - count) // connected players still needed to start
-  const rounds = pickedRounds ?? room.total_rounds
-  const categories = pickedCategories ?? room.categories
 
-  let status: string
-  if (!enough) status = `Περιμένουμε παίκτες (${count}/${MIN_PLAYERS})`
-  else if (isHost) status = `Όλοι μέσα; Ξεκίνα! (${count}/${MAX_PLAYERS})`
-  else status = `Περιμένουμε τον host να ξεκινήσει (${count}/${MAX_PLAYERS})`
+  // Settings are saved on the server, so everyone sees the same summary.
+  if (showSettings && isHost) {
+    return (
+      <SettingsScreen
+        room={room}
+        playerCount={players.length}
+        categories={allCategories}
+        onClose={() => setShowSettings(false)}
+      />
+    )
+  }
+  const categoryNames = room.categories
+    .map((id) => allCategories.find((c) => c.id === id)?.name ?? id)
+    .join(' + ')
 
-  async function share() {
-    const url = inviteLink(room.code)
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'YouMeme', text: `Μπες στο δωμάτιο ${room.code}`, url })
-        return
-      } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') return // user closed the share sheet
-      }
-    }
-    setShareResult((await copyText(url)) ? 'copied' : 'failed')
-    later(() => setShareResult(null), 2500)
+
+  // Copies the invite link (it contains the code): paste it in the group chat.
+  async function copyInvite() {
+    navigator.vibrate?.(10)
+    setCopyResult((await copyText(inviteLink(room.code))) ? 'copied' : 'failed')
+    later(() => setCopyResult(null), 2000)
   }
 
   async function start() {
     setStarting(true)
     setNotice(null)
     try {
-      await startGame(rounds, categories) // the server checks both again
+      await startGame(room.total_rounds, room.categories) // the saved settings; the server checks them again
       // No navigation here: the room update arrives via Realtime and switches the screen.
     } catch (err) {
       setNotice(errorMessage(err))
@@ -189,26 +203,46 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
 
   return (
     <div className="screen">
-      <StatusLine>{status}</StatusLine>
+      {/* Top left: the room code, with the usual "copy" icon next to it. */}
+      <header className="room-header">
+        <span className="room-code-line">
+          <span className="field-label">Κωδικός</span>
+          <span className="room-code">{room.code}</span>
+        </span>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Αντιγραφή συνδέσμου πρόσκλησης"
+          onClick={() => void copyInvite()}
+        >
+          {copyResult === 'copied' ? <CheckIcon /> : <CopyIcon />}
+        </button>
+        <span className="copy-feedback" role="status" aria-live="polite">
+          {copyResult === 'copied' ? 'Αντιγράφηκε!' : copyResult === 'failed' ? 'Πες τους τον κωδικό' : ''}
+        </span>
+      </header>
 
       <div className="screen-body">
-        <section className="room-card" aria-label="Κωδικός δωματίου">
-          <span className="field-label">Κωδικός δωματίου</span>
-          <span className="room-code">{room.code}</span>
-          <Button variant="secondary" className="btn-small" onClick={() => void share()}>
-            {shareResult === 'copied'
-              ? 'Αντιγράφηκε ✓'
-              : shareResult === 'failed'
-                ? 'Πες τους τον κωδικό'
-                : 'Κοινοποίησε link'}
-          </Button>
+        <section className="settings-card" aria-label="Ρυθμίσεις παιχνιδιού">
+          <div className="section-head">
+            <span className="field-label">Ρυθμίσεις</span>
+            {isHost && (
+              <Button className="btn-small" disabled={starting} onClick={() => setShowSettings(true)}>
+                Αλλαγή
+              </Button>
+            )}
+          </div>
+          <p className="settings-summary">
+            {room.total_rounds} γύροι · {categoryNames} · έως {room.max_players} παίκτες
+          </p>
         </section>
 
         <section className="lobby-section" aria-label="Παίκτες">
+          {/* The lobby's state lives here: waiting for players, or how many are in. */}
           <div className="section-head">
             <span className="field-label">Παίκτες</span>
-            <span className="section-count">
-              {players.length}/{MAX_PLAYERS}
+            <span className={`section-count ${enough ? '' : 'section-waiting'}`} role="status" aria-live="polite">
+              {enough ? `${players.length}/${room.max_players}` : `Περιμένουμε (${count}/${MIN_PLAYERS})`}
             </span>
           </div>
           <ul className="player-grid">
@@ -222,23 +256,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
               />
             ))}
           </ul>
-          {missing > 0 && (
-            <p className="action-hint">
-              {missing === 1 ? 'Χρειαζόμαστε άλλον 1 για να ξεκινήσουμε' : `Χρειαζόμαστε άλλους ${missing} για να ξεκινήσουμε`}
-            </p>
-          )}
         </section>
-
-        {isHost && allCategories.length > 1 && (
-          <CategoryPicker
-            categories={allCategories}
-            value={categories}
-            disabled={starting}
-            onChange={setPickedCategories}
-          />
-        )}
-
-        {isHost && <RoundsPicker value={rounds} disabled={starting} onChange={setPickedRounds} />}
 
         {notice && (
           <p className="form-error" role="alert">
@@ -249,11 +267,9 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
 
       <div className="action-bar">
         {isHost && (
-          <>
-            <Button disabled={!enough} pending={starting} onClick={() => void start()}>
-              Ξεκίνα το παιχνίδι
-            </Button>
-          </>
+          <Button disabled={!enough} pending={starting} onClick={() => void start()}>
+            Ξεκίνα το παιχνίδι
+          </Button>
         )}
         <Button
           variant="ghost"
