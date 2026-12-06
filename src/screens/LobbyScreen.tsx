@@ -82,6 +82,18 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
     }
   }, [])
 
+  // Once the game has started, "starting" is done. This screen stays mounted
+  // during the whole game, so without this reset the host's buttons would
+  // still be locked after "play again" brings everyone back to the lobby.
+  // React's "adjust state when a value changes" pattern: remember the last
+  // phase we saw, and when it changes, update the state right here.
+  const phase = state.status === 'ready' ? state.room.phase : null
+  const [lastPhase, setLastPhase] = useState(phase)
+  if (phase !== lastPhase) {
+    setLastPhase(phase)
+    if (phase !== null && phase !== 'lobby') setStarting(false)
+  }
+
   // Room deleted, or we are no longer a member: go back home.
   useEffect(() => {
     if (state.status === 'gone') onLeft()
