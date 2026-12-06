@@ -17,12 +17,14 @@ Last updated: 2026-12-06
   Source files (webp, 600px) live outside the repo in `Documents/Meme_Photos_webp`.
   012 and 059 were left out (jokes about real abuse cases). Blurry low-res: 015, 030, 042, 047.
 - Rounds picker (5-10) in the lobby, host only; remembers the last game's choice
+- Animations: vote cards flip in one by one (after images preload), round winner pop,
+  scores count up with a "+N" badge, final screen crown drop and name pop
 
 ## Next (in this order)
 1. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
    game (65 for 8 players / 10 rounds; we have 58). New images go in a NEW migration.
-2. **Look and feel:** logo, colours, animations (reveal flip, winner highlight, score count-up).
-   Use the `ui-ux` skill. The developer will bring reference images or apps.
+2. **Look and feel:** logo and colours. Use the `ui-ux` skill. The developer will bring
+   reference images or apps.
 3. **Phone QA** with the `mobile-qa` skill (iPhone + Android, lock screen, refresh),
    then the first playtest with friends.
 
