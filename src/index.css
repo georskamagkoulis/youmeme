@@ -12,6 +12,7 @@
   --on-accent: #111827;
   --text: #f3f4f6;
   --text-muted: #9ca3af;  /* labels, hints; use this instead of opacity on text */
+  --line: color-mix(in srgb, var(--text-muted) 30%, transparent); /* thin dividers and outlines */
   --danger: #f87171;      /* agreed 2026-12-06: errors and "leave" confirm only */
 
   /* Player avatars only (agreed 2026-12-07): one color per player, dark letter on top. */

@@ -1391,14 +1391,14 @@ button.meme-card:disabled .meme-img {
   margin:
     calc(-1 * (var(--space-3) + env(safe-area-inset-top)))
     calc(-1 * (var(--space-3) + env(safe-area-inset-right)))
-    var(--space-3)
+    var(--space-4) /* a calm gap before the players */
     calc(-1 * (var(--space-3) + env(safe-area-inset-left)));
   padding:
     calc(var(--space-2) + env(safe-area-inset-top))
     calc(var(--space-3) + env(safe-area-inset-right))
     var(--space-2)
     calc(var(--space-3) + env(safe-area-inset-left));
-  border-bottom: 1px solid color-mix(in srgb, var(--text-muted) 30%, transparent);
+  border-bottom: 1px solid var(--line);
   background: var(--bg); /* covers the moving pattern */
 }
 
@@ -1422,8 +1422,16 @@ button.meme-card:disabled .meme-img {
 }
 
 /* "Επιλογές παιχνιδιού": names on the left, values next to them. */
+/* A see-through box with a thin border, the same color as the header line. */
 .game-options {
+  padding: var(--space-3);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
+}
+
+/* Lobby: players start right under the header (not centered in the screen). */
+.screen-body-top {
+  justify-content: flex-start;
 }
 
 .options-list {

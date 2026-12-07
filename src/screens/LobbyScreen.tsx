@@ -335,7 +335,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
         </span>
       </header>
 
-      <div className="screen-body">
+      <div className="screen-body screen-body-top">
         {/* The others scan it with their camera: it opens the invite link with the code filled in. */}
         {showQr && (
           <section className="qr-card" aria-label="QR code πρόσκλησης">
@@ -387,7 +387,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
           className={`lobby-section game-options ${settingsFlash && !isHost ? 'settings-flash' : ''}`}
           aria-label="Επιλογές παιχνιδιού"
         >
-          <span className="field-label">Επιλογές παιχνιδιού</span>
+          <span className="field-label">Επιλογές Παιχνιδιού</span>
           <dl className="options-list">
             <dt>Κατηγορία</dt>
             <dd>{categoryNames}</dd>
