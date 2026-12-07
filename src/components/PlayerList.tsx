@@ -9,6 +9,7 @@ interface Props {
   userId: string
   canKick?: boolean // the host sees a "remove" button on every other player
   onKick?: (playerId: string) => Promise<void>
+  onInvite?: () => void // given while there is room: shows the "+ Κάλεσε φίλους" tile
 }
 
 const JOIN_MS = 2200 // how long "μπήκε! 👋" stays
@@ -21,7 +22,7 @@ const KICK_MS = 550 // the host's "fly out" is a bit longer
  * someone leaves -> their row fades out instead of vanishing;
  * new host -> the crown wobbles; while waiting, an avatar hops now and then (pure CSS).
  */
-export function PlayerList({ players, hostId, userId, canKick = false, onKick }: Props) {
+export function PlayerList({ players, hostId, userId, canKick = false, onKick, onInvite }: Props) {
   // Compare with the last list we saw (during render, React's recommended way).
   const [last, setLast] = useState(players)
   const [joinedIds, setJoinedIds] = useState<string[]>([])
@@ -92,6 +93,17 @@ export function PlayerList({ players, hostId, userId, canKick = false, onKick }:
       {leaving.map((p) => (
         <PlayerChip key={`leaving-${p.id}`} nickname={p.nickname} leaving kicked={kickedIds.includes(p.id)} />
       ))}
+      {/* The next free place in the grid: tap it to show the join QR code. */}
+      {onInvite && (
+        <li className="invite-tile">
+          <button type="button" className="invite-btn" onClick={onInvite}>
+            <span className="invite-plus" aria-hidden="true">
+              +
+            </span>
+            Κάλεσε φίλους
+          </button>
+        </li>
+      )}
     </ul>
   )
 }

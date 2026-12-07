@@ -379,6 +379,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
             userId={userId}
             canKick={isHost && !starting}
             onKick={kick}
+            onInvite={players.length < room.max_players ? () => setShowQr(true) : undefined}
           />
         </section>
 
