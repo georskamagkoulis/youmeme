@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { QRCodeSVG } from 'qrcode.react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { InfoButton } from '../components/InfoButton'
@@ -10,15 +9,40 @@ import { useHeartbeat } from '../hooks/useHeartbeat'
 import { useLobby } from '../hooks/useLobby'
 import { kickPlayer, leaveRoom } from '../lib/rooms'
 import { fetchCategories, startGame } from '../lib/game'
-import { ChooseScreen } from './ChooseScreen'
-import { FinishedScreen } from './FinishedScreen'
-import { PausedScreen } from './PausedScreen'
-import { SettingsScreen } from './SettingsScreen'
-import { ResultsScreen } from './ResultsScreen'
-import { VoteScreen } from './VoteScreen'
 import { errorMessage } from '../lib/errors'
 import { MIN_PLAYERS } from '../lib/types'
 import type { Category } from '../lib/types'
+
+// Lazy loading: these screens (and the QR library) are separate files that the
+// phone downloads only when needed, so the first open is faster. The loaders
+// are kept here so the lobby can also fetch the game screens early, in the
+// background, while everyone waits (see preloadGameScreens).
+const loadChoose = () => import('./ChooseScreen')
+const loadVote = () => import('./VoteScreen')
+const loadResults = () => import('./ResultsScreen')
+const loadFinished = () => import('./FinishedScreen')
+const loadPaused = () => import('./PausedScreen')
+const loadSettings = () => import('./SettingsScreen')
+
+const ChooseScreen = lazy(() => loadChoose().then((m) => ({ default: m.ChooseScreen })))
+const VoteScreen = lazy(() => loadVote().then((m) => ({ default: m.VoteScreen })))
+const ResultsScreen = lazy(() => loadResults().then((m) => ({ default: m.ResultsScreen })))
+const FinishedScreen = lazy(() => loadFinished().then((m) => ({ default: m.FinishedScreen })))
+const PausedScreen = lazy(() => loadPaused().then((m) => ({ default: m.PausedScreen })))
+const SettingsScreen = lazy(() => loadSettings().then((m) => ({ default: m.SettingsScreen })))
+const JoinQr = lazy(() => import('../components/JoinQr').then((m) => ({ default: m.JoinQr })))
+
+/** Downloads the game screens in the background, so "Ξεκίνα" never waits for them. */
+function preloadGameScreens() {
+  for (const load of [loadChoose, loadVote, loadResults, loadFinished, loadPaused, loadSettings]) {
+    void load().catch(() => {}) // a failed early fetch is retried when the screen is really needed
+  }
+}
+
+/** While a lazy screen is still downloading (only on a rejoin mid-game), show the loader. */
+function withLoading(screen: ReactNode) {
+  return <Suspense fallback={<LoadingScreen message="Φορτώνει…" />}>{screen}</Suspense>
+}
 
 interface Props {
   roomId: string
@@ -92,6 +116,12 @@ function CheckIcon() {
 export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const { state, reload } = useLobby(roomId)
   useHeartbeat(roomId) // in every phase, so the server knows who is still here
+
+  // A moment after the lobby opens, fetch the game screens in the background.
+  useEffect(() => {
+    const id = setTimeout(preloadGameScreens, 1500)
+    return () => clearTimeout(id)
+  }, [])
   const [copyResult, setCopyResult] = useState<'copied' | 'failed' | null>(null)
   const [showQr, setShowQr] = useState(false) // the join QR code under the room code
   const [confirmLeave, setConfirmLeave] = useState(false)
@@ -185,24 +215,26 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
 
   // The game started (for everyone at once, via Realtime): show the choose screen.
   // Fewer than 3 connected during a game: everyone sees the pause screen.
-  if (room.paused_seconds !== null) return <PausedScreen room={room} players={players} userId={userId} onLeft={onLeft} />
-  if (room.phase === 'choose') return <ChooseScreen room={room} players={players} userId={userId} />
-  if (room.phase === 'vote') return <VoteScreen room={room} players={players} userId={userId} />
-  if (room.phase === 'results') return <ResultsScreen room={room} players={players} userId={userId} />
-  if (room.phase === 'finished') return <FinishedScreen room={room} players={players} userId={userId} onLeft={onLeft} />
+  if (room.paused_seconds !== null)
+    return withLoading(<PausedScreen room={room} players={players} userId={userId} onLeft={onLeft} />)
+  if (room.phase === 'choose') return withLoading(<ChooseScreen room={room} players={players} userId={userId} />)
+  if (room.phase === 'vote') return withLoading(<VoteScreen room={room} players={players} userId={userId} />)
+  if (room.phase === 'results') return withLoading(<ResultsScreen room={room} players={players} userId={userId} />)
+  if (room.phase === 'finished')
+    return withLoading(<FinishedScreen room={room} players={players} userId={userId} onLeft={onLeft} />)
   const isHost = room.host_player_id === userId
   const count = players.filter((p) => p.is_active).length // the server only counts connected players
   const enough = count >= MIN_PLAYERS
 
   // Settings are saved on the server, so everyone sees the same summary.
   if (showSettings && isHost) {
-    return (
+    return withLoading(
       <SettingsScreen
         room={room}
         playerCount={players.length}
         categories={allCategories}
         onClose={() => setShowSettings(false)}
-      />
+      />,
     )
   }
   const categoryNames = room.categories
@@ -308,7 +340,10 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
         {showQr && (
           <section className="qr-card" aria-label="QR code πρόσκλησης">
             <div className="qr-white">
-              <QRCodeSVG value={inviteLink(room.code)} size={200} marginSize={2} title={`Πρόσκληση στο δωμάτιο ${room.code}`} />
+              {/* Until the QR library arrives: an empty white square of the same size (no jump). */}
+              <Suspense fallback={<div className="qr-placeholder" />}>
+                <JoinQr link={inviteLink(room.code)} title={`Πρόσκληση στο δωμάτιο ${room.code}`} />
+              </Suspense>
             </div>
             <p className="action-hint">Σκάναρε με την κάμερα του κινητού για να μπεις</p>
           </section>

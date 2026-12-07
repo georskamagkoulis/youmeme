@@ -1438,3 +1438,9 @@ button.meme-card:disabled .meme-img {
   top: calc(100% + var(--space-1));
   left: calc(var(--space-3) + env(safe-area-inset-left));
 }
+
+/* Same size as the QR while its library downloads (first tap only). */
+.qr-placeholder {
+  width: 200px;
+  height: 200px;
+}
