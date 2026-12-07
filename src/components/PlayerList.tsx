@@ -13,6 +13,7 @@ interface Props {
 
 const JOIN_MS = 2200 // how long "μπήκε! 👋" stays
 const LEAVE_MS = 300 // the fade-out, then the row is really gone
+const KICK_MS = 550 // the host's "fly out" is a bit longer
 const HOP_EVERY_MS = 3500 // an idle jump from a random avatar
 const HOP_MS = 700
 
@@ -27,6 +28,8 @@ export function PlayerList({ players, hostId, userId, canKick = false, onKick }:
   const [last, setLast] = useState(players)
   const [joinedIds, setJoinedIds] = useState<string[]>([])
   const [leaving, setLeaving] = useState<Player[]>([])
+  // Players THIS host removed: only the host's phone knows it was a kick.
+  const [kickedIds, setKickedIds] = useState<string[]>([])
   if (players !== last) {
     const added = players.filter((p) => !last.some((q) => q.id === p.id)).map((p) => p.id)
     const removed = last.filter((p) => !players.some((q) => q.id === p.id))
@@ -44,9 +47,10 @@ export function PlayerList({ players, hostId, userId, canKick = false, onKick }:
 
   useEffect(() => {
     if (leaving.length === 0) return
-    const id = setTimeout(() => setLeaving([]), LEAVE_MS)
+    const wasKick = leaving.some((p) => kickedIds.includes(p.id))
+    const id = setTimeout(() => setLeaving([]), wasKick ? KICK_MS : LEAVE_MS)
     return () => clearTimeout(id)
-  }, [leaving])
+  }, [leaving, kickedIds])
 
   // Idle hop: every few seconds one random avatar jumps.
   const [hopId, setHopId] = useState<string | null>(null)
@@ -82,6 +86,7 @@ export function PlayerList({ players, hostId, userId, canKick = false, onKick }:
       return
     }
     setConfirmId(null)
+    setKickedIds((ids) => [...ids, playerId])
     void onKick?.(playerId)
   }
 
@@ -105,7 +110,7 @@ export function PlayerList({ players, hostId, userId, canKick = false, onKick }:
         />
       ))}
       {leaving.map((p) => (
-        <PlayerChip key={`leaving-${p.id}`} nickname={p.nickname} leaving />
+        <PlayerChip key={`leaving-${p.id}`} nickname={p.nickname} leaving kicked={kickedIds.includes(p.id)} />
       ))}
     </ul>
   )

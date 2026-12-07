@@ -8,6 +8,7 @@ interface Props {
   // Lobby animations (all optional, so the pause screen can ignore them):
   justJoined?: boolean // avatar pops in, "μπήκε! 👋" for a moment
   leaving?: boolean // shrinks and fades out, then the lobby removes it
+  kicked?: boolean // with leaving: the host removed them, so they fly out instead
   hop?: boolean // a little idle jump, so the waiting room feels alive
   crownWobble?: boolean // the crown shakes when this player just became host
   // Host only: a small "remove" button. First tap asks, second tap removes.
@@ -22,6 +23,7 @@ export function PlayerChip({
   inactive = false,
   justJoined = false,
   leaving = false,
+  kicked = false,
   hop = false,
   crownWobble = false,
   kick,
@@ -35,7 +37,7 @@ export function PlayerChip({
     isMe && 'player-me',
     inactive && 'player-inactive',
     justJoined && 'player-joined',
-    leaving && 'player-leaving',
+    leaving && (kicked ? 'player-kicked' : 'player-leaving'),
     hop && 'player-hop',
   ]
     .filter(Boolean)
