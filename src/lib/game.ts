@@ -109,27 +109,19 @@ export interface VoteOption {
 }
 
 /**
- * This round's submitted cards. RLS only returns them once the round is in
- * the vote phase, and the player_id column is never readable by clients.
+ * This round's submitted cards, from public.vote_options() (migration 018).
+ * The server only answers in the vote/results phase, never says who played
+ * which card, and keeps the same random order on every phone and reload.
  */
-export async function fetchVoteOptions(roomId: string, round: number): Promise<VoteOption[]> {
-  const { data, error } = await supabase
-    .from('submissions')
-    .select('id, card_id, meme_cards (text, image_url)')
-    .eq('room_id', roomId)
-    .eq('round_number', round)
-    .order('card_id')
+export async function fetchVoteOptions(): Promise<VoteOption[]> {
+  const { data, error } = await supabase.rpc('vote_options')
   if (error) throw error
-  const rows = data as unknown as {
-    id: string
-    card_id: number
-    meme_cards: { text: string; image_url: string | null }
-  }[]
+  const rows = data as { submission_id: string; card_id: number; text: string; image_url: string | null }[]
   return rows.map((r) => ({
-    submissionId: r.id,
+    submissionId: r.submission_id,
     cardId: r.card_id,
-    text: r.meme_cards.text,
-    imageUrl: r.meme_cards.image_url,
+    text: r.text,
+    imageUrl: r.image_url,
   }))
 }
 

@@ -67,7 +67,7 @@ export function VoteScreen({ room, players, userId }: Props) {
     Promise.all([
       fetchSituation(situationId),
       // Wait for the pictures too, so the cards flip with their images already there.
-      fetchVoteOptions(room.id, room.round_number).then(async (options) => {
+      fetchVoteOptions().then(async (options) => {
         await preloadImages(options.flatMap((o) => (o.imageUrl ? [memeImageUrl(o.imageUrl)] : [])))
         return options
       }),
