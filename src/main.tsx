@@ -12,26 +12,29 @@ const FADE_MS = 250
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 /**
- * Lets the splash (inline in index.html) finish its animation, then fades it out.
- * performance.now() counts from when the page started loading, so on a slow
- * connection we do not wait any extra: the animation has already played.
+ * The splash (in index.html, on top of the app) plays its animation, then
+ * fades out and is removed. The app already started underneath, so connecting
+ * and rejoining happen DURING the animation instead of after it.
+ * performance.now() counts from page start: on a slow connection the animation
+ * has already played, so nothing waits any extra.
  */
 async function finishSplash(): Promise<void> {
   const splash = document.getElementById('splash')
   if (!splash) return
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (reduceMotion) return
-  const remaining = SPLASH_MS - performance.now()
-  if (remaining > 0) await sleep(remaining)
-  splash.classList.add('splash-out')
-  await sleep(FADE_MS)
+  if (!reduceMotion) {
+    const remaining = SPLASH_MS - performance.now()
+    if (remaining > 0) await sleep(remaining)
+    splash.classList.add('splash-out')
+    await sleep(FADE_MS)
+  }
+  splash.remove()
 }
 
-// render() replaces everything inside #root, so the splash disappears by itself.
-void finishSplash().then(() => {
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  )
-})
+// Start the app at once (no waiting for the splash).
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+void finishSplash()
