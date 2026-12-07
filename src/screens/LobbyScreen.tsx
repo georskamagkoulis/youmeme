@@ -248,7 +248,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   }
 
   return (
-    <div className="screen">
+    <div className="screen screen-patterned">
       {/* Top left: the room code, with the usual "copy" icon next to it. */}
       <header className="room-header">
         <span className="room-code-line">

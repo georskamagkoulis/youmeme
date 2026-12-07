@@ -74,10 +74,15 @@ body {
  * The game column keeps the plain background so it stays easy to read.
  * Phones never see this.
  */
+/* The light pattern of little meme bubbles and sparkles (used below). */
+:root {
+  --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='%231d2636'%3E%3Cpath d='M40 22 Q42 36 56 38 Q42 40 40 54 Q38 40 24 38 Q38 36 40 22 Z'/%3E%3Cpath d='M196 150 Q197.3 159.7 207 161 Q197.3 162.3 196 172 Q194.7 162.3 185 161 Q194.7 159.7 196 150 Z'/%3E%3Ccircle cx='120' cy='230' r='3'/%3E%3Ccircle cx='232' cy='36' r='2.5'/%3E%3C/g%3E%3Cg fill='none' stroke='%231d2636' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M160 52 H140 Q132 52 132 60 V92 L141 86 H170 Q178 86 178 78 V64'/%3E%3Cpath d='M144 68 Q147 63 150 68 M160 68 Q163 63 166 68'/%3E%3Cpath d='M48 168 H30 Q22 168 22 176 V206 L31 200 H58 Q66 200 66 192 V180'/%3E%3Cpath d='M34 183 Q37 178 40 183 M48 183 Q51 178 54 183'/%3E%3C/g%3E%3Cg fill='%231d2636'%3E%3Cpath d='M145 74 H165 A10 8 0 0 1 145 74 Z'/%3E%3Cpath d='M35 189 H53 A9 7 0 0 1 35 189 Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   body {
     background-color: var(--bg);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='%231d2636'%3E%3Cpath d='M40 22 Q42 36 56 38 Q42 40 40 54 Q38 40 24 38 Q38 36 40 22 Z'/%3E%3Cpath d='M196 150 Q197.3 159.7 207 161 Q197.3 162.3 196 172 Q194.7 162.3 185 161 Q194.7 159.7 196 150 Z'/%3E%3Ccircle cx='120' cy='230' r='3'/%3E%3Ccircle cx='232' cy='36' r='2.5'/%3E%3C/g%3E%3Cg fill='none' stroke='%231d2636' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M160 52 H140 Q132 52 132 60 V92 L141 86 H170 Q178 86 178 78 V64'/%3E%3Cpath d='M144 68 Q147 63 150 68 M160 68 Q163 63 166 68'/%3E%3Cpath d='M48 168 H30 Q22 168 22 176 V206 L31 200 H58 Q66 200 66 192 V180'/%3E%3Cpath d='M34 183 Q37 178 40 183 M48 183 Q51 178 54 183'/%3E%3C/g%3E%3Cg fill='%231d2636'%3E%3Cpath d='M145 74 H165 A10 8 0 0 1 145 74 Z'/%3E%3Cpath d='M35 189 H53 A9 7 0 0 1 35 189 Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: var(--bg-pattern);
     background-size: 260px 260px;
   }
 
@@ -86,6 +91,17 @@ body {
     background: var(--bg);
     border-inline: 1px solid var(--card); /* a clean edge where the pattern stops */
   }
+}
+
+/*
+ * Home and lobby (not the game screens) get the pattern on every device, also
+ * on phones. Cards and buttons there have solid backgrounds, so text stays easy
+ * to read. Written after the desktop rule so it wins over its plain .screen.
+ */
+.screen-patterned {
+  background-color: var(--bg);
+  background-image: var(--bg-pattern);
+  background-size: 260px 260px;
 }
 
 @media (prefers-reduced-motion: reduce) {

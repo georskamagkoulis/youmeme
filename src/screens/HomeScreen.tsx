@@ -77,7 +77,7 @@ export function HomeScreen({ initialCode, notice, onEnterRoom }: Props) {
   else submitLabel = pending ? 'Μπαίνω…' : 'Μπες'
 
   return (
-    <form className="screen" onSubmit={handleSubmit} noValidate>
+    <form className="screen screen-patterned" onSubmit={handleSubmit} noValidate>
       <div className="top-row">
         <StatusLine>{mode === 'create' ? 'Φτιάξε δωμάτιο για την παρέα' : 'Μπες στο δωμάτιο της παρέας'}</StatusLine>
         <InfoButton />
