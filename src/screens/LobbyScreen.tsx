@@ -259,13 +259,29 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
 
   return (
     <div className="screen screen-patterned">
-      {/* Top left: the room code, with the usual "copy" icon next to it. */}
-      <div className="lobby-top">
-        <header className="room-header">
-          <span className="room-code-line">
-            <span className="field-label">Κωδικός</span>
-            <span className="room-code">{room.code}</span>
-          </span>
+      {/* Header: plain page color (no pattern), a thin line under it. Code left, icons right. */}
+      <header className="lobby-top room-header">
+        <span className="room-code-line">
+          <span className="field-label">Κωδικός δωματίου</span>
+          <span className="room-code">{room.code}</span>
+        </span>
+        <span className="copy-feedback" role="status" aria-live="polite">
+          {copyResult === 'copied' ? 'Αντιγράφηκε!' : copyResult === 'failed' ? 'Πες τους τον κωδικό' : ''}
+        </span>
+
+        <span className="header-icons">
+          {/* Only the host has the gear; for the others the icons simply start one place later. */}
+          {isHost && (
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Ρυθμίσεις παιχνιδιού"
+              disabled={starting}
+              onClick={() => setShowSettings(true)}
+            >
+              <GearIcon />
+            </button>
+          )}
           <button
             type="button"
             className="icon-btn"
@@ -283,28 +299,9 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
           >
             <QrIcon />
           </button>
-          {isHost && (
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label="Ρυθμίσεις παιχνιδιού"
-              disabled={starting}
-              onClick={() => setShowSettings(true)}
-            >
-              <GearIcon />
-            </button>
-          )}
-          <span className="copy-feedback" role="status" aria-live="polite">
-            {copyResult === 'copied' ? 'Αντιγράφηκε!' : copyResult === 'failed' ? 'Πες τους τον κωδικό' : ''}
-          </span>
           <InfoButton />
-        </header>
-
-        {/* Everyone sees the settings in one line; the others get a short green flash when the host changes them. */}
-        <p className={`settings-line ${settingsFlash && !isHost ? 'settings-flash' : ''}`}>
-          {room.total_rounds} γύροι · {categoryNames} · έως {room.max_players} παίκτες
-        </p>
-      </div>
+        </span>
+      </header>
 
       <div className="screen-body">
         {/* The others scan it with their camera: it opens the invite link with the code filled in. */}
@@ -348,6 +345,22 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
             canKick={isHost && !starting}
             onKick={kick}
           />
+        </section>
+
+        {/* Everyone sees the options; the others get a short green flash when the host changes them. */}
+        <section
+          className={`lobby-section game-options ${settingsFlash && !isHost ? 'settings-flash' : ''}`}
+          aria-label="Επιλογές παιχνιδιού"
+        >
+          <span className="field-label">Επιλογές παιχνιδιού</span>
+          <dl className="options-list">
+            <dt>Κατηγορία</dt>
+            <dd>{categoryNames}</dd>
+            <dt>Γύροι</dt>
+            <dd>{room.total_rounds}</dd>
+            <dt>Παίκτες</dt>
+            <dd>έως {room.max_players}</dd>
+          </dl>
         </section>
 
         {notice && (

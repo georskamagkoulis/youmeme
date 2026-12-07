@@ -304,18 +304,6 @@
 }
 
 /* Settings summary: everyone sees it, only the host gets "Αλλαγή". */
-/* "7 γύροι · Γενικά · έως 8 παίκτες" right under the room code. */
-.settings-line {
-  align-self: flex-start;
-  margin: calc(var(--space-2) - var(--space-3)) 0 var(--space-3);
-  padding: 2px var(--space-2);
-  margin-left: calc(-1 * var(--space-2)); /* text lines up with the code, padding is only for the flash */
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
 .section-count {
   color: var(--text-muted);
   font-size: 0.9rem;
@@ -1304,41 +1292,6 @@ button.meme-card:disabled .meme-img {
 }
 
 /* In the lobby header the copy icon is see-through; the "i" keeps its round card. */
-/* Lobby: code, icons and settings in a calm bar from edge to edge, like a header. */
-.lobby-top {
-  margin:
-    calc(-1 * (var(--space-3) + env(safe-area-inset-top)))
-    calc(-1 * (var(--space-3) + env(safe-area-inset-right)))
-    var(--space-3)
-    calc(-1 * (var(--space-3) + env(safe-area-inset-left)));
-  padding:
-    calc(var(--space-2) + env(safe-area-inset-top))
-    calc(var(--space-3) + env(safe-area-inset-right))
-    var(--space-3)
-    calc(var(--space-3) + env(safe-area-inset-left));
-  border-radius: 0 0 var(--radius) var(--radius);
-  background: var(--card);
-}
-
-.lobby-top .room-header {
-  margin-bottom: 0;
-}
-
-.lobby-top .settings-line {
-  margin: var(--space-1) 0 0 calc(-1 * var(--space-2));
-}
-
-/* On the bar the pressed / "on" state uses the page color instead. */
-.lobby-top .icon-btn:active,
-.lobby-top .info-btn[aria-expanded='true'],
-.lobby-top .room-header .icon-btn-on {
-  background: var(--bg);
-}
-
-.lobby-top .copy-feedback {
-  background: var(--card);
-}
-
 /* ---------- Lobby: join QR code ---------- */
 .room-header .icon-btn-on {
   background: var(--card);
@@ -1423,11 +1376,65 @@ button.meme-card:disabled .meme-img {
   100% { transform: translateX(120%) rotate(14deg); opacity: 0; }
 }
 
-/* Narrow phones: "Κωδικός" goes above the code, so the code and 4 icons fit in one row. */
-@media (max-width: 399px) {
-  .room-code-line {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
+/* ---------- Lobby header: page color without the pattern, thin line under it ---------- */
+.lobby-top {
+  margin:
+    calc(-1 * (var(--space-3) + env(safe-area-inset-top)))
+    calc(-1 * (var(--space-3) + env(safe-area-inset-right)))
+    var(--space-3)
+    calc(-1 * (var(--space-3) + env(safe-area-inset-left)));
+  padding:
+    calc(var(--space-2) + env(safe-area-inset-top))
+    calc(var(--space-3) + env(safe-area-inset-right))
+    var(--space-2)
+    calc(var(--space-3) + env(safe-area-inset-left));
+  border-bottom: 1px solid color-mix(in srgb, var(--text-muted) 30%, transparent);
+  background: var(--bg); /* covers the moving pattern */
+}
+
+/* "Κωδικός δωματίου" on top, the code under it. */
+.room-code-line {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+/* Settings, copy, QR, i: always on the right, no gap when there is no gear. */
+.header-icons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.header-icons .info-wrap {
+  margin-left: 0;
+}
+
+/* "Επιλογές παιχνιδιού": names on the left, values next to them. */
+.game-options {
+  border-radius: var(--radius-sm);
+}
+
+.options-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  margin: 0;
+}
+
+.options-list dt {
+  color: var(--text-muted);
+}
+
+.options-list dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* "Αντιγράφηκε!" just under the header line, lined up with the code. */
+.lobby-top .copy-feedback {
+  top: calc(100% + var(--space-1));
+  left: calc(var(--space-3) + env(safe-area-inset-left));
 }
