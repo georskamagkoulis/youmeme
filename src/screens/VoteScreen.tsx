@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRoundProgress } from '../hooks/useRoundProgress'
 import type { CSSProperties } from 'react'
 import { Button } from '../components/Button'
@@ -53,6 +53,12 @@ export function VoteScreen({ room, players, userId }: Props) {
   const expired = secondsLeft === 0 && room.phase_ends_at !== null
   useAdvanceOnExpire(expired)
 
+  // When a player leaves, the server deletes their card AND the votes for it.
+  // So we reload the cards whenever the list of players changes (ids only,
+  // not "active/inactive"), and tell the voter if their vote was one of those.
+  const playerIds = players.map((p) => p.id).join(',')
+  const votedForRef = useRef<string | null>(null) // my vote as last loaded (no re-render needed)
+
   useEffect(() => {
     let cancelled = false
     const situationId = room.current_situation_id
@@ -69,7 +75,15 @@ export function VoteScreen({ room, players, userId }: Props) {
       fetchMyVote(),
     ])
       .then(([situation, options, mine, votedFor]) => {
-        if (!cancelled) setLoad({ status: 'ready', situation, options, myCardId: mine?.id ?? null, votedFor })
+        if (cancelled) return
+        // I had voted, and now the server has no vote from me: the card left with its player.
+        if (votedForRef.current !== null && votedFor === null) {
+          setNotice('Η κάρτα που ψήφισες έφυγε μαζί με τον παίκτη της. Ψήφισε ξανά!')
+        }
+        votedForRef.current = votedFor
+        // A card I had picked (not sent yet) may be gone too.
+        setSelectedId((id) => (id !== null && options.some((o) => o.submissionId === id) ? id : null))
+        setLoad({ status: 'ready', situation, options, myCardId: mine?.id ?? null, votedFor })
       })
       .catch((err: unknown) => {
         if (!cancelled) setLoad({ status: 'error', message: errorMessage(err) })
@@ -78,7 +92,7 @@ export function VoteScreen({ room, players, userId }: Props) {
     return () => {
       cancelled = true
     }
-  }, [room.id, room.round_number, room.current_situation_id, attempt])
+  }, [room.id, room.round_number, room.current_situation_id, attempt, playerIds])
 
   if (load.status === 'loading') {
     return <LoadingScreen message="Ανακατεύουμε τις κάρτες…" />
@@ -115,6 +129,7 @@ export function VoteScreen({ room, players, userId }: Props) {
     setNotice(null)
     try {
       await castVote(selectedId)
+      votedForRef.current = selectedId
       setLoad({ ...current, votedFor: selectedId })
     } catch (err) {
       setNotice(errorMessage(err))
