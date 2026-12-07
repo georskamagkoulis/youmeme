@@ -99,12 +99,41 @@ body {
  * to read. Written after the desktop rule so it wins over its plain .screen.
  */
 .screen-patterned {
+  position: relative;
+  isolation: isolate; /* the pattern layer below stays behind the content */
+  overflow: clip; /* and never sticks out or makes the page scroll */
   background-color: var(--bg);
+}
+
+/*
+ * The pattern sits on its own layer, a bit bigger than the screen, and drifts
+ * slowly diagonally: one tile (260px) per minute, then it loops without a jump.
+ * Moving it with transform lets the phone's graphics chip do the work, so
+ * the page itself is not redrawn every frame (no battery drain).
+ */
+.screen-patterned::before {
+  content: "";
+  position: absolute;
+  inset: -260px 0 0 -260px;
+  z-index: -1;
   background-image: var(--bg-pattern);
   background-size: 260px 260px;
+  pointer-events: none;
+  animation: pattern-drift 60s linear infinite;
+}
+
+@keyframes pattern-drift {
+  to {
+    transform: translate(260px, 260px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Stop the drift completely (a 0.01ms endless animation would flicker). */
+  .screen-patterned::before {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {
