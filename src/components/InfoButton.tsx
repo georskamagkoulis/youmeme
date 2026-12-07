@@ -5,7 +5,7 @@ import { useState } from 'react'
 const FEEDBACK_EMAIL = ['georgeskam2007', 'gmail.com'].join('@')
 
 /**
- * The round "i" at the top right (home and lobby only, never during a game).
+ * The "i" at the top right (home and lobby only, never during a game).
  * Tap it: a small panel with the feedback email and how to play in 3 lines.
  * Tap outside or tap "i" again to close it.
  */

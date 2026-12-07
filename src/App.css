@@ -195,6 +195,7 @@
 
 /* ---------- Lobby: room code, top left, with a copy icon ---------- */
 .room-header {
+  position: relative; /* for "Αντιγράφηκε!" below */
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -236,7 +237,13 @@
   background: var(--card);
 }
 
+/* Shown for a moment under the code, so it never pushes the icons around. */
 .copy-feedback {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1;
+  background: var(--bg);
   color: var(--primary);
   font-size: 0.85rem;
   font-weight: 700;
@@ -297,18 +304,16 @@
 }
 
 /* Settings summary: everyone sees it, only the host gets "Αλλαγή". */
-.settings-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius);
-  background: var(--card);
-}
-
-.settings-summary {
-  margin: 0;
-  font-weight: 700;
+/* "7 γύροι · Γενικά · έως 8 παίκτες" right under the room code. */
+.settings-line {
+  align-self: flex-start;
+  margin: calc(var(--space-2) - var(--space-3)) 0 var(--space-3);
+  padding: 2px var(--space-2);
+  margin-left: calc(-1 * var(--space-2)); /* text lines up with the code, padding is only for the flash */
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .section-count {
@@ -1231,13 +1236,22 @@ button.meme-card:disabled .meme-img {
   flex-shrink: 0;
 }
 
+/* Same look as the lobby's copy / QR / gear icons: no filled circle. */
 .info-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: Georgia, "Times New Roman", serif; /* the classic italic "i" */
+  background: transparent;
+  color: var(--text-muted);
+  font-family: Georgia, "Times New Roman", serif; /* the classic slanted "i" */
   font-style: italic;
   font-size: 1.3rem;
+}
+
+.info-btn:active,
+.info-btn[aria-expanded='true'] {
+  background: var(--card);
+  color: var(--text);
 }
 
 .info-backdrop {
@@ -1290,9 +1304,39 @@ button.meme-card:disabled .meme-img {
 }
 
 /* In the lobby header the copy icon is see-through; the "i" keeps its round card. */
-.room-header .info-btn {
+/* Lobby: code, icons and settings in a calm bar from edge to edge, like a header. */
+.lobby-top {
+  margin:
+    calc(-1 * (var(--space-3) + env(safe-area-inset-top)))
+    calc(-1 * (var(--space-3) + env(safe-area-inset-right)))
+    var(--space-3)
+    calc(-1 * (var(--space-3) + env(safe-area-inset-left)));
+  padding:
+    calc(var(--space-2) + env(safe-area-inset-top))
+    calc(var(--space-3) + env(safe-area-inset-right))
+    var(--space-3)
+    calc(var(--space-3) + env(safe-area-inset-left));
+  border-radius: 0 0 var(--radius) var(--radius);
   background: var(--card);
-  color: var(--text);
+}
+
+.lobby-top .room-header {
+  margin-bottom: 0;
+}
+
+.lobby-top .settings-line {
+  margin: var(--space-1) 0 0 calc(-1 * var(--space-2));
+}
+
+/* On the bar the pressed / "on" state uses the page color instead. */
+.lobby-top .icon-btn:active,
+.lobby-top .info-btn[aria-expanded='true'],
+.lobby-top .room-header .icon-btn-on {
+  background: var(--bg);
+}
+
+.lobby-top .copy-feedback {
+  background: var(--card);
 }
 
 /* ---------- Lobby: join QR code ---------- */
@@ -1377,4 +1421,13 @@ button.meme-card:disabled .meme-img {
   0% { transform: none; }
   25% { transform: translateX(-8px) rotate(-4deg); }
   100% { transform: translateX(120%) rotate(14deg); opacity: 0; }
+}
+
+/* Narrow phones: "Κωδικός" goes above the code, so the code and 4 icons fit in one row. */
+@media (max-width: 399px) {
+  .room-code-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
 }

@@ -59,6 +59,16 @@ function CopyIcon() {
   )
 }
 
+/** The usual "settings" gear. */
+function GearIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </svg>
+  )
+}
+
 /** A simple "QR code" icon: three corner squares and a few dots. */
 function QrIcon() {
   return (
@@ -250,33 +260,51 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   return (
     <div className="screen screen-patterned">
       {/* Top left: the room code, with the usual "copy" icon next to it. */}
-      <header className="room-header">
-        <span className="room-code-line">
-          <span className="field-label">Κωδικός</span>
-          <span className="room-code">{room.code}</span>
-        </span>
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="Αντιγραφή συνδέσμου πρόσκλησης"
-          onClick={() => void copyInvite()}
-        >
-          {copyResult === 'copied' ? <CheckIcon /> : <CopyIcon />}
-        </button>
-        <button
-          type="button"
-          className={`icon-btn ${showQr ? 'icon-btn-on' : ''}`}
-          aria-label={showQr ? 'Κρύψε το QR code' : 'Δείξε QR code για να μπουν οι άλλοι'}
-          aria-expanded={showQr}
-          onClick={() => setShowQr((v) => !v)}
-        >
-          <QrIcon />
-        </button>
-        <span className="copy-feedback" role="status" aria-live="polite">
-          {copyResult === 'copied' ? 'Αντιγράφηκε!' : copyResult === 'failed' ? 'Πες τους τον κωδικό' : ''}
-        </span>
-        <InfoButton />
-      </header>
+      <div className="lobby-top">
+        <header className="room-header">
+          <span className="room-code-line">
+            <span className="field-label">Κωδικός</span>
+            <span className="room-code">{room.code}</span>
+          </span>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Αντιγραφή συνδέσμου πρόσκλησης"
+            onClick={() => void copyInvite()}
+          >
+            {copyResult === 'copied' ? <CheckIcon /> : <CopyIcon />}
+          </button>
+          <button
+            type="button"
+            className={`icon-btn ${showQr ? 'icon-btn-on' : ''}`}
+            aria-label={showQr ? 'Κρύψε το QR code' : 'Δείξε QR code για να μπουν οι άλλοι'}
+            aria-expanded={showQr}
+            onClick={() => setShowQr((v) => !v)}
+          >
+            <QrIcon />
+          </button>
+          {isHost && (
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Ρυθμίσεις παιχνιδιού"
+              disabled={starting}
+              onClick={() => setShowSettings(true)}
+            >
+              <GearIcon />
+            </button>
+          )}
+          <span className="copy-feedback" role="status" aria-live="polite">
+            {copyResult === 'copied' ? 'Αντιγράφηκε!' : copyResult === 'failed' ? 'Πες τους τον κωδικό' : ''}
+          </span>
+          <InfoButton />
+        </header>
+
+        {/* Everyone sees the settings in one line; the others get a short green flash when the host changes them. */}
+        <p className={`settings-line ${settingsFlash && !isHost ? 'settings-flash' : ''}`}>
+          {room.total_rounds} γύροι · {categoryNames} · έως {room.max_players} παίκτες
+        </p>
+      </div>
 
       <div className="screen-body">
         {/* The others scan it with their camera: it opens the invite link with the code filled in. */}
@@ -288,21 +316,6 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
             <p className="action-hint">Σκάναρε με την κάμερα του κινητού για να μπεις</p>
           </section>
         )}
-
-        {/* Other players see a short green flash when the host changes something. */}
-        <section className={`settings-card ${settingsFlash && !isHost ? 'settings-flash' : ''}`} aria-label="Ρυθμίσεις παιχνιδιού">
-          <div className="section-head">
-            <span className="field-label">Ρυθμίσεις</span>
-            {isHost && (
-              <Button className="btn-small" disabled={starting} onClick={() => setShowSettings(true)}>
-                Αλλαγή
-              </Button>
-            )}
-          </div>
-          <p className="settings-summary">
-            {room.total_rounds} γύροι · {categoryNames} · έως {room.max_players} παίκτες
-          </p>
-        </section>
 
         <section className="lobby-section" aria-label="Παίκτες">
           {/* The lobby's state lives here: waiting for players, or how many are in. */}
