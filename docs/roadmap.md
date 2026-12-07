@@ -1,6 +1,6 @@
 # YouMeme roadmap
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 ## Done
 - Rooms, join with code, lobby with realtime player list (migrations 001-002)
@@ -32,15 +32,49 @@ Last updated: 2026-12-06
   `sb_secret_` key in a `VITE_` variable: it ends up in the public JS.
 - Web app manifest (installable on Android) and animated splash (logo winks and laughs).
 - 013 leave on reopen: refresh keeps you in; reopening leaves an old lobby/finished room, and
-  asks "Συνέχεια / Αποχώρηση" for a running game. Accepted for now: a vote for a leaver's card
-  is lost without telling the voter.
+  asks "Συνέχεια / Αποχώρηση" for a running game.
 - Phone QA (mobile-qa, 22 scenarios, 2026-12-07): all passed.
+- Lobby redesign (2026-12-07): letter avatars with colors; game settings screen behind a gear
+  (rounds, categories, max players 3-8, migration 015); header with room code and icons
+  (settings, copy, QR, info); players first; "Επιλογές Παιχνιδιού" box above the buttons;
+  "+ Κάλεσε φίλους" tile; join QR (qrcode.react); host can remove a player in the lobby (017);
+  lobby animations; slowly drifting background on home and lobby; info button with feedback
+  email and short rules.
+- 3-2-1 countdown when a game starts: round 1 gets 48s on the server (016).
+- Speed: the app starts under the splash, game screens and QR are lazy-loaded (preloaded in
+  the lobby), webp logo, idle hop in pure CSS.
+- Clear disabled buttons (empty outline); the vote screen reloads when a player leaves and
+  asks to vote again if the vote was lost.
+- Security review + OWASP Top 10 (2026-12-07): no Critical/High. Fixed: vote cards only via
+  `vote_options()` in random order, invisible characters stripped from nicknames (018);
+  security headers in `vercel.json` (CSP, no framing, nosniff, referrer, permissions).
 
 ## Next (in this order)
-1. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
+0. **Check the security headers on the live site** (pushed 2026-12-07, commit `dced5be`, not yet
+   tested on Vercel): home, lobby, QR, a full round with meme images, voting, results. If
+   anything fails to load (images, "Συνδεόμαστε…" forever): `git revert dced5be` + push, then
+   fix the CSP in `vercel.json`.
+1. **Delete the leaked `sb_secret_` key** in Supabase (Settings → API Keys). Developer action,
+   not confirmed yet. Do it before giving the link to friends.
+2. **Rest of the security review** (small, one commit each):
+   - only reload the lobby for Realtime player deletes of players in OUR room
+     (`src/hooks/useLobby.ts`, unfiltered DELETE event);
+   - `npm audit fix` (1 low, `minimatch`, dev tooling only).
+3. **Mobile QA again** (mobile-qa checklist, 3 phones): a lot changed since the last run.
+4. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
    commit afterwards.
-2. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
+5. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
    game (65 for 8 players / 10 rounds; we have 58). New images go in a NEW migration.
+
+## Offered, not chosen yet
+- Splash only on the first open (not on every refresh).
+- A sharper logo (now 320px; needs a ~960px source from the developer).
+- Vitest setup with prediction / fill-in exercises for the developer (CLAUDE.md asks for
+  Vitest on pure logic; not set up yet).
+- Remove the unused `already_in_game` error message.
+- Later security hardening: Supabase Auth CAPTCHA + anonymous sign-in rate limit, a cleanup
+  job for abandoned rooms and old anonymous users (room code brute force / table growth);
+  a private Realtime channel per room.
 
 ## After the MVP (needs a CLAUDE.md update first)
 - **Text mode**, chosen by the host from a menu (images are the default since 2026-12-06).
@@ -53,3 +87,8 @@ Last updated: 2026-12-06
 - A migration that already ran is never edited: fixes go in a new migration file.
 - Locked phones stop heartbeats: after 30s the player is "εκτός" and misses that round's card.
 - Test room codes `TST..` would collide with a real room using the same code (very unlikely).
+  Codes may only use A-H, J-N, P-Z, 2-9 (no O, I, 0, 1), also in tests.
+- Accepted: a second tab with the same login shows a false "Σε έβγαλε ο host".
+- Accepted: very rarely two players joining each other's room at the same moment get
+  "Κάτι πήγε στραβά (40P01)" (deadlock, retry works).
+- The kick fly-out animation is only seen on the host's phone.
