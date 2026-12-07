@@ -7,7 +7,7 @@ export function LoadingScreen({ message }: { message: string }) {
       <StatusLine>{message}</StatusLine>
       <div className="screen-body">
         <p className="logo logo-pulse" aria-hidden="true">
-          <img src="/logo.png" alt="" width={320} height={232} />
+          <img src="/logo.webp" alt="" decoding="async" width={320} height={232} />
         </p>
       </div>
     </div>

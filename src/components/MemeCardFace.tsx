@@ -13,5 +13,5 @@ export function MemeCardFace({ text, imageUrl }: Props) {
   if (!imageUrl) {
     return <span>{text}</span>
   }
-  return <img className="meme-img" src={memeImageUrl(imageUrl)} alt={text} draggable={false} />
+  return <img className="meme-img" src={memeImageUrl(imageUrl)} alt={text} decoding="async" draggable={false} />
 }

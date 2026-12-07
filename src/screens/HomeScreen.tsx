@@ -85,7 +85,7 @@ export function HomeScreen({ initialCode, notice, onEnterRoom }: Props) {
 
       <div className="screen-body">
         <h1 className="logo">
-          <img src="/logo.png" alt="YouMeme" width={320} height={232} />
+          <img src="/logo.webp" alt="YouMeme" width={320} height={232} />
         </h1>
 
         <label className="field">
