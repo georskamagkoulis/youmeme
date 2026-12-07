@@ -413,15 +413,25 @@
   100% { outline: 2px solid transparent; outline-offset: 4px; }
 }
 
-/* 5. While waiting, a random avatar hops now and then. */
-.player-hop .avatar {
-  animation: avatar-hop 600ms var(--ease);
+/*
+ * 5. While waiting, an avatar hops now and then. Pure CSS, no JavaScript timer:
+ * every avatar runs the same 14s loop (the hop is only its first ~4%), and the
+ * rows start 3.5s apart, so every 3.5s someone else jumps.
+ * (Not on a row that is busy with its "joined" pop.)
+ */
+.player-grid-lively .player-row:not(.player-joined) .avatar {
+  animation: avatar-hop 14s var(--ease) infinite;
 }
 
+.player-grid-lively .player-row:nth-child(4n + 2) .avatar { animation-delay: 3.5s; }
+.player-grid-lively .player-row:nth-child(4n + 3) .avatar { animation-delay: 7s; }
+.player-grid-lively .player-row:nth-child(4n + 4) .avatar { animation-delay: 10.5s; }
+
 @keyframes avatar-hop {
-  30% { transform: translateY(-7px) rotate(-8deg); }
-  60% { transform: translateY(0) rotate(4deg); }
-  80% { transform: translateY(-2px) rotate(0); }
+  0%, 5%, 100% { transform: none; }
+  1.3% { transform: translateY(-7px) rotate(-8deg); }
+  2.6% { transform: translateY(0) rotate(4deg); }
+  3.5% { transform: translateY(-2px) rotate(0); }
 }
 
 /* 6. "Περιμένουμε..." with three dots that bounce one after the other. */
@@ -453,7 +463,7 @@
 /* Endless or decorative motion is simply off for "reduce motion". */
 @media (prefers-reduced-motion: reduce) {
   .dots span,
-  .player-hop .avatar,
+  .player-grid-lively .player-row .avatar,
   .crown-wobble,
   .btn-wake {
     animation: none;

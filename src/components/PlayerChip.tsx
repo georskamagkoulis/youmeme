@@ -9,7 +9,6 @@ interface Props {
   justJoined?: boolean // avatar pops in, "μπήκε! 👋" for a moment
   leaving?: boolean // shrinks and fades out, then the lobby removes it
   kicked?: boolean // with leaving: the host removed them, so they fly out instead
-  hop?: boolean // a little idle jump, so the waiting room feels alive
   crownWobble?: boolean // the crown shakes when this player just became host
   // Host only: a small "remove" button. First tap asks, second tap removes.
   kick?: { confirming: boolean; onClick: () => void }
@@ -24,7 +23,6 @@ export function PlayerChip({
   justJoined = false,
   leaving = false,
   kicked = false,
-  hop = false,
   crownWobble = false,
   kick,
 }: Props) {
@@ -38,7 +36,6 @@ export function PlayerChip({
     inactive && 'player-inactive',
     justJoined && 'player-joined',
     leaving && (kicked ? 'player-kicked' : 'player-leaving'),
-    hop && 'player-hop',
   ]
     .filter(Boolean)
     .join(' ')

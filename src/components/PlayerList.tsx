@@ -14,14 +14,12 @@ interface Props {
 const JOIN_MS = 2200 // how long "μπήκε! 👋" stays
 const LEAVE_MS = 300 // the fade-out, then the row is really gone
 const KICK_MS = 550 // the host's "fly out" is a bit longer
-const HOP_EVERY_MS = 3500 // an idle jump from a random avatar
-const HOP_MS = 700
 
 /**
  * The lobby's player grid, with small animations:
  * someone joins -> their avatar pops and says "μπήκε! 👋";
  * someone leaves -> their row fades out instead of vanishing;
- * new host -> the crown wobbles; while waiting, a random avatar hops now and then.
+ * new host -> the crown wobbles; while waiting, an avatar hops now and then (pure CSS).
  */
 export function PlayerList({ players, hostId, userId, canKick = false, onKick }: Props) {
   // Compare with the last list we saw (during render, React's recommended way).
@@ -52,23 +50,6 @@ export function PlayerList({ players, hostId, userId, canKick = false, onKick }:
     return () => clearTimeout(id)
   }, [leaving, kickedIds])
 
-  // Idle hop: every few seconds one random avatar jumps.
-  const [hopId, setHopId] = useState<string | null>(null)
-  const playerIds = players.map((p) => p.id).join(',')
-  useEffect(() => {
-    const ids = playerIds ? playerIds.split(',') : []
-    if (ids.length === 0) return
-    let clear: ReturnType<typeof setTimeout> | undefined
-    const every = setInterval(() => {
-      setHopId(ids[Math.floor(Math.random() * ids.length)])
-      clear = setTimeout(() => setHopId(null), HOP_MS)
-    }, HOP_EVERY_MS)
-    return () => {
-      clearInterval(every)
-      clearTimeout(clear)
-    }
-  }, [playerIds])
-
   const crownWobble = useChangeFlash(hostId, 700)
 
   // Remove a player: the first tap turns ✕ into "Βγάλε;" for 3 seconds, the second removes.
@@ -91,7 +72,7 @@ export function PlayerList({ players, hostId, userId, canKick = false, onKick }:
   }
 
   return (
-    <ul className="player-grid">
+    <ul className="player-grid player-grid-lively">
       {players.map((p) => (
         <PlayerChip
           key={p.id}
@@ -100,7 +81,6 @@ export function PlayerList({ players, hostId, userId, canKick = false, onKick }:
           isMe={p.id === userId}
           inactive={!p.is_active}
           justJoined={joinedIds.includes(p.id)}
-          hop={hopId === p.id}
           crownWobble={crownWobble && p.id === hostId}
           kick={
             canKick && onKick && p.id !== userId
