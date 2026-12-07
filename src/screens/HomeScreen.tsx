@@ -31,10 +31,11 @@ function cleanCode(value: string): string {
 
 interface Props {
   initialCode: string
+  notice?: string // shown once on top, e.g. "Σε έβγαλε ο host από το δωμάτιο."
   onEnterRoom: (roomId: string) => void
 }
 
-export function HomeScreen({ initialCode, onEnterRoom }: Props) {
+export function HomeScreen({ initialCode, notice, onEnterRoom }: Props) {
   const [nickname, setNickname] = useState(readSavedNickname)
   const [mode, setMode] = useState<'create' | 'join'>(initialCode ? 'join' : 'create')
   const [code, setCode] = useState(() => cleanCode(initialCode))
@@ -121,6 +122,12 @@ export function HomeScreen({ initialCode, onEnterRoom }: Props) {
               5 χαρακτήρες. Τον βλέπει ο host στην οθόνη του.
             </span>
           </label>
+        )}
+
+        {notice && !error && (
+          <p className="home-notice" role="status">
+            {notice}
+          </p>
         )}
 
         {error && (

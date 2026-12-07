@@ -1318,3 +1318,50 @@ button.meme-card:disabled .meme-img {
   background: #ffffff;
   line-height: 0;
 }
+
+/* ---------- Lobby: host removes a player ---------- */
+.player-row .player-text {
+  flex: 1; /* pushes the ✕ to the right edge */
+}
+
+.kick-btn {
+  flex-shrink: 0;
+  min-width: 36px;
+  height: 36px;
+  margin-right: calc(-1 * var(--space-1));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kick-btn:active {
+  background: var(--bg);
+}
+
+.kick-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Second step: red, like "Σίγουρα; Πάτα ξανά" on the leave button. */
+.kick-confirm {
+  background: var(--danger);
+  color: var(--bg);
+}
+
+/* Home: "Σε έβγαλε ο host από το δωμάτιο." */
+.home-notice {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 600;
+  text-align: center;
+}

@@ -7,6 +7,8 @@ interface Props {
   players: Player[]
   hostId: string
   userId: string
+  canKick?: boolean // the host sees a "remove" button on every other player
+  onKick?: (playerId: string) => Promise<void>
 }
 
 const JOIN_MS = 2200 // how long "μπήκε! 👋" stays
@@ -20,7 +22,7 @@ const HOP_MS = 700
  * someone leaves -> their row fades out instead of vanishing;
  * new host -> the crown wobbles; while waiting, a random avatar hops now and then.
  */
-export function PlayerList({ players, hostId, userId }: Props) {
+export function PlayerList({ players, hostId, userId, canKick = false, onKick }: Props) {
   // Compare with the last list we saw (during render, React's recommended way).
   const [last, setLast] = useState(players)
   const [joinedIds, setJoinedIds] = useState<string[]>([])
@@ -65,6 +67,24 @@ export function PlayerList({ players, hostId, userId }: Props) {
 
   const crownWobble = useChangeFlash(hostId, 700)
 
+  // Remove a player: the first tap turns ✕ into "Βγάλε;" for 3 seconds, the second removes.
+  const [confirmId, setConfirmId] = useState<string | null>(null)
+  useEffect(() => {
+    if (!confirmId) return
+    const id = setTimeout(() => setConfirmId(null), 3000)
+    return () => clearTimeout(id)
+  }, [confirmId])
+
+  function tapKick(playerId: string) {
+    navigator.vibrate?.(10)
+    if (confirmId !== playerId) {
+      setConfirmId(playerId)
+      return
+    }
+    setConfirmId(null)
+    void onKick?.(playerId)
+  }
+
   return (
     <ul className="player-grid">
       {players.map((p) => (
@@ -77,6 +97,11 @@ export function PlayerList({ players, hostId, userId }: Props) {
           justJoined={joinedIds.includes(p.id)}
           hop={hopId === p.id}
           crownWobble={crownWobble && p.id === hostId}
+          kick={
+            canKick && onKick && p.id !== userId
+              ? { confirming: confirmId === p.id, onClick: () => tapKick(p.id) }
+              : undefined
+          }
         />
       ))}
       {leaving.map((p) => (

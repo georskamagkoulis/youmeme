@@ -13,7 +13,7 @@ import './App.css'
 type View =
   | { kind: 'connecting' }
   | { kind: 'error'; message: string }
-  | { kind: 'home'; userId: string }
+  | { kind: 'home'; userId: string; notice?: string } // notice: e.g. "the host removed you"
   | { kind: 'lobby'; userId: string; roomId: string }
   | { kind: 'resume'; userId: string; roomId: string }
 
@@ -71,9 +71,12 @@ export default function App() {
   }, [currentRoomId])
 
   const userId = view.kind === 'home' || view.kind === 'lobby' || view.kind === 'resume' ? view.userId : null
-  const goHome = useCallback(() => {
-    if (userId) setView({ kind: 'home', userId })
-  }, [userId])
+  const goHome = useCallback(
+    (notice?: string) => {
+      if (userId) setView({ kind: 'home', userId, notice })
+    },
+    [userId],
+  )
 
   switch (view.kind) {
     case 'connecting':
@@ -96,6 +99,7 @@ export default function App() {
       return (
         <HomeScreen
           initialCode={inviteCode}
+          notice={view.notice}
           onEnterRoom={(roomId) => setView({ kind: 'lobby', userId: view.userId, roomId })}
         />
       )
@@ -103,7 +107,7 @@ export default function App() {
       return (
         <ResumeScreen
           onContinue={() => setView({ kind: 'lobby', userId: view.userId, roomId: view.roomId })}
-          onLeft={goHome}
+          onLeft={() => goHome()}
         />
       )
     case 'lobby':

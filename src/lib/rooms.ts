@@ -16,6 +16,12 @@ export async function joinRoom(code: string, nickname: string): Promise<string> 
   return data as string
 }
 
+/** Host only, lobby only. The server checks it; the kicked phone goes home via Realtime. */
+export async function kickPlayer(playerId: string): Promise<void> {
+  const { error } = await supabase.rpc('kick_player', { p_player_id: playerId })
+  if (error) throw error
+}
+
 export async function leaveRoom(): Promise<void> {
   const { error } = await supabase.rpc('leave_room')
   if (error) throw error

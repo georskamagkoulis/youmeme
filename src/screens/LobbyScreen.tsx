@@ -8,7 +8,7 @@ import { StatusLine } from '../components/StatusLine'
 import { useChangeFlash } from '../hooks/useChangeFlash'
 import { useHeartbeat } from '../hooks/useHeartbeat'
 import { useLobby } from '../hooks/useLobby'
-import { leaveRoom } from '../lib/rooms'
+import { kickPlayer, leaveRoom } from '../lib/rooms'
 import { fetchCategories, startGame } from '../lib/game'
 import { ChooseScreen } from './ChooseScreen'
 import { FinishedScreen } from './FinishedScreen'
@@ -23,7 +23,7 @@ import type { Category } from '../lib/types'
 interface Props {
   roomId: string
   userId: string
-  onLeft: () => void
+  onLeft: (notice?: string) => void // notice: shown on the home screen
 }
 
 function inviteLink(code: string): string {
@@ -91,6 +91,8 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const [showSettings, setShowSettings] = useState(false) // host opened "Ρυθμίσεις παιχνιδιού"
   const [allCategories, setAllCategories] = useState<Category[]>([])
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  // Set when WE ask to leave; never reset, so a leave whose answer got lost is not read as a kick.
+  const askedToLeave = useRef(false)
 
   useEffect(() => {
     const pending = timers.current
@@ -133,10 +135,17 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const enoughNow = ready ? ready.players.filter((p) => p.is_active).length >= MIN_PLAYERS : null
   const enoughFlash = useChangeFlash(enoughNow === null ? '' : String(enoughNow), 700) && enoughNow === true
 
-  // Room deleted, or we are no longer a member: go back home.
+  // The last phase we saw while the room was loaded (stays when it turns "gone").
+  const [lastReadyPhase, setLastReadyPhase] = useState(phase)
+  if (phase !== null && phase !== lastReadyPhase) setLastReadyPhase(phase)
+
+  // Room deleted, or we are no longer a member: go back home. In the lobby,
+  // without us pressing "Φύγε", that means the host removed us.
   useEffect(() => {
-    if (state.status === 'gone') onLeft()
-  }, [state.status, onLeft])
+    if (state.status !== 'gone') return
+    const kicked = !askedToLeave.current && lastReadyPhase === 'lobby'
+    onLeft(kicked ? 'Σε έβγαλε ο host από το δωμάτιο.' : undefined)
+  }, [state.status, onLeft, lastReadyPhase])
 
   function later(fn: () => void, ms: number) {
     timers.current.push(setTimeout(fn, ms))
@@ -210,6 +219,16 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
     }
   }
 
+  // Host only (the button is only shown to the host; the server checks again).
+  async function kick(playerId: string) {
+    setNotice(null)
+    try {
+      await kickPlayer(playerId) // the list updates by itself via Realtime
+    } catch (err) {
+      setNotice(errorMessage(err))
+    }
+  }
+
   async function leave() {
     // First tap asks, second tap (within 3 seconds) leaves. No popup.
     if (!confirmLeave) {
@@ -218,6 +237,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
       return
     }
     setLeaving(true)
+    askedToLeave.current = true
     try {
       await leaveRoom()
       onLeft()
@@ -308,7 +328,13 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
               )}
             </span>
           </div>
-          <PlayerList players={players} hostId={room.host_player_id} userId={userId} />
+          <PlayerList
+            players={players}
+            hostId={room.host_player_id}
+            userId={userId}
+            canKick={isHost && !starting}
+            onKick={kick}
+          />
         </section>
 
         {notice && (

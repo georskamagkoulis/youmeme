@@ -10,6 +10,8 @@ interface Props {
   leaving?: boolean // shrinks and fades out, then the lobby removes it
   hop?: boolean // a little idle jump, so the waiting room feels alive
   crownWobble?: boolean // the crown shakes when this player just became host
+  // Host only: a small "remove" button. First tap asks, second tap removes.
+  kick?: { confirming: boolean; onClick: () => void }
 }
 
 /** One player in the lobby / pause list: avatar, name and a small tag. */
@@ -22,6 +24,7 @@ export function PlayerChip({
   leaving = false,
   hop = false,
   crownWobble = false,
+  kick,
 }: Props) {
   let tag: string | null = null
   if (inactive) tag = 'εκτός'
@@ -57,6 +60,16 @@ export function PlayerChip({
           tag && <span className="chip-tag">{tag}</span>
         )}
       </span>
+      {kick && (
+        <button
+          type="button"
+          className={`kick-btn ${kick.confirming ? 'kick-confirm' : ''}`}
+          aria-label={kick.confirming ? `Σίγουρα; Πάτα ξανά για να βγει ο ${nickname}` : `Βγάλε τον ${nickname}`}
+          onClick={kick.onClick}
+        >
+          {kick.confirming ? 'Βγάλε;' : '✕'}
+        </button>
+      )}
     </li>
   )
 }
