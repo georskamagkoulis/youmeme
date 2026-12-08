@@ -29,6 +29,7 @@ Greek multiplayer party game for 3-8 friends in the same room. Each player joins
 - Host starts the game when at least 3 players are connected.
 - Default 7 rounds (host can change 5-10). Each round has one situation card (text).
 - Situation categories: Γενικά (`general`) and Φοιτητές (`students`). In the lobby the host picks one or both (both = mixed together); default Γενικά. Every category needs at least 10 situations. Meme cards are shared by all categories.
+- A situation is never repeated within a game. After "play again", the next game first uses situations that were not in the previous game (old ones only if the chosen categories run out).
 - Each player holds 7 meme cards. In the MVP the cards are meme images chosen by the developer (the text cards stay in the database for a later text mode). After each round the hand is refilled to 7 with random cards from the pool.
 - Dealing: a player never gets a card they already held in this game, but another player may get it. A card is never in two hands at the same time (so two identical cards never appear in one vote).
 - Choose phase: every player secretly submits exactly one card. Timer 45 seconds; players who miss it get a random card from their hand.

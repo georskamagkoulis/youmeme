@@ -59,6 +59,9 @@ Last updated: 2026-12-09
 
 - The leaked `sb_secret_` key was deleted in Supabase by the developer (2026-12-09).
 
+- New situations after "play again" (019, 2026-12-09): the previous game's situations are kept
+  in `room_last_situations` and picked last. Meme cards unchanged (58 cards are too few to
+  avoid repeats with 4+ players). Test: `supabase/tests/new_situations.sql` (PASS).
 - Phone QA again (2026-12-09, 28 scenarios incl. share, QR, kick, two rooms at once): all passed.
 
 ## Next (in this order)
