@@ -59,11 +59,12 @@ Last updated: 2026-12-09
 
 - The leaked `sb_secret_` key was deleted in Supabase by the developer (2026-12-09).
 
+- Phone QA again (2026-12-09, 28 scenarios incl. share, QR, kick, two rooms at once): all passed.
+
 ## Next (in this order)
-1. **Mobile QA again** (mobile-qa checklist, 3 phones): a lot changed since the last run.
-2. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
+1. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
    commit afterwards.
-3. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
+2. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
    game (65 for 8 players / 10 rounds; we have 58). New images go in a NEW migration.
 
 ## Offered, not chosen yet
