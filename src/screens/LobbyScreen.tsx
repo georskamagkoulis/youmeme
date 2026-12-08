@@ -249,6 +249,23 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
     later(() => setCopyResult(null), 2000)
   }
 
+  // "+ Κάλεσε φίλους": open the phone's share menu (Viber, Messenger…) with the link.
+  // Without a share menu (most desktop browsers), show the QR and copy the link instead.
+  async function shareInvite() {
+    const url = inviteLink(room.code)
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: 'YouMeme', text: `Έλα να παίξουμε YouMeme! Κωδικός: ${room.code}`, url })
+        return
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return // closed the menu
+        // Any other failure: fall through to QR + copy.
+      }
+    }
+    setShowQr(true)
+    void copyInvite()
+  }
+
   async function start() {
     setStarting(true)
     setNotice(null)
@@ -379,7 +396,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
             userId={userId}
             canKick={isHost && !starting}
             onKick={kick}
-            onInvite={players.length < room.max_players ? () => setShowQr(true) : undefined}
+            onInvite={players.length < room.max_players ? () => void shareInvite() : undefined}
           />
         </section>
 
