@@ -54,6 +54,8 @@ Last updated: 2026-12-09
 - Rest of the security review (2026-12-09): the lobby reloads only for DELETE events of players
   in our room (`useLobby.ts`, ids kept in a ref: DELETE payloads only carry `old.id`);
   `npm audit fix` (0 vulnerabilities).
+- "+ Κάλεσε φίλους" opens the phone's share menu (Web Share API); without one it shows the QR
+  and copies the link (2026-12-09). The share menu needs https or http://localhost.
 
 ## Next (in this order)
 1. **Delete the leaked `sb_secret_` key** in Supabase (Settings → API Keys). Developer action,
