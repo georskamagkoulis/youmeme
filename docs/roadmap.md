@@ -1,6 +1,6 @@
 # YouMeme roadmap
 
-Last updated: 2026-12-07
+Last updated: 2026-12-09
 
 ## Done
 - Rooms, join with code, lobby with realtime player list (migrations 001-002)
@@ -49,21 +49,19 @@ Last updated: 2026-12-07
   `vote_options()` in random order, invisible characters stripped from nicknames (018);
   security headers in `vercel.json` (CSP, no framing, nosniff, referrer, permissions).
 
+- Security headers checked on the live site (2026-12-09): home, lobby, QR, a full round with
+  meme images; no CSP errors.
+- Rest of the security review (2026-12-09): the lobby reloads only for DELETE events of players
+  in our room (`useLobby.ts`, ids kept in a ref: DELETE payloads only carry `old.id`);
+  `npm audit fix` (0 vulnerabilities).
+
 ## Next (in this order)
-0. **Check the security headers on the live site** (pushed 2026-12-07, commit `dced5be`, not yet
-   tested on Vercel): home, lobby, QR, a full round with meme images, voting, results. If
-   anything fails to load (images, "Συνδεόμαστε…" forever): `git revert dced5be` + push, then
-   fix the CSP in `vercel.json`.
 1. **Delete the leaked `sb_secret_` key** in Supabase (Settings → API Keys). Developer action,
    not confirmed yet. Do it before giving the link to friends.
-2. **Rest of the security review** (small, one commit each):
-   - only reload the lobby for Realtime player deletes of players in OUR room
-     (`src/hooks/useLobby.ts`, unfiltered DELETE event);
-   - `npm audit fix` (1 low, `minimatch`, dev tooling only).
-3. **Mobile QA again** (mobile-qa checklist, 3 phones): a lot changed since the last run.
-4. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
+2. **Mobile QA again** (mobile-qa checklist, 3 phones): a lot changed since the last run.
+3. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
    commit afterwards.
-5. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
+4. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
    game (65 for 8 players / 10 rounds; we have 58). New images go in a NEW migration.
 
 ## Offered, not chosen yet
