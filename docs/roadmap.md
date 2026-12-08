@@ -57,13 +57,13 @@ Last updated: 2026-12-09
 - "+ Κάλεσε φίλους" opens the phone's share menu (Web Share API); without one it shows the QR
   and copies the link (2026-12-09). The share menu needs https or http://localhost.
 
+- The leaked `sb_secret_` key was deleted in Supabase by the developer (2026-12-09).
+
 ## Next (in this order)
-1. **Delete the leaked `sb_secret_` key** in Supabase (Settings → API Keys). Developer action,
-   not confirmed yet. Do it before giving the link to friends.
-2. **Mobile QA again** (mobile-qa checklist, 3 phones): a lot changed since the last run.
-3. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
+1. **Mobile QA again** (mobile-qa checklist, 3 phones): a lot changed since the last run.
+2. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
    commit afterwards.
-4. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
+3. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
    game (65 for 8 players / 10 rounds; we have 58). New images go in a NEW migration.
 
 ## Offered, not chosen yet
