@@ -18,12 +18,15 @@ type LobbyState =
 export function useLobby(roomId: string) {
   const [state, setState] = useState<LobbyState>({ status: 'loading' })
   const requestId = useRef(0)
+  // Ids of the players in this room after the last reload (used to filter DELETE events).
+  const playerIds = useRef<Set<string>>(new Set())
 
   const reload = useCallback(async () => {
     const id = ++requestId.current
     try {
       const [room, players] = await Promise.all([fetchRoom(roomId), fetchPlayers(roomId)])
       if (id !== requestId.current) return // a newer reload already started
+      playerIds.current = new Set(players.map((p) => p.id))
       setState(room ? { status: 'ready', room, players } : { status: 'gone' })
     } catch (err) {
       if (id !== requestId.current) return
@@ -43,8 +46,12 @@ export function useLobby(roomId: string) {
     const channel = supabase
       .channel(`room:${roomId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'players', filter: `room_id=eq.${roomId}` }, scheduleReload)
-      // Delete events cannot be filtered by column, so listen to all of them.
-      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'players' }, scheduleReload)
+      // Delete events cannot be filtered by column and only carry the deleted row's
+      // primary key (old.id). Listen to all of them, but reload only for players we know.
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'players' }, (payload) => {
+        const deletedId = (payload.old as { id?: string }).id
+        if (deletedId && playerIds.current.has(deletedId)) scheduleReload()
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` }, scheduleReload)
       .subscribe((status) => {
         // Also reload when (re)subscribed, to catch anything missed while offline.
