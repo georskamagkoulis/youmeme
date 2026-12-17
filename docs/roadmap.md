@@ -1,6 +1,6 @@
 # YouMeme roadmap
 
-Last updated: 2026-12-09
+Last updated: 2026-12-18
 
 ## Done
 - Rooms, join with code, lobby with realtime player list (migrations 001-002)
@@ -64,11 +64,27 @@ Last updated: 2026-12-09
   avoid repeats with 4+ players). Test: `supabase/tests/new_situations.sql` (PASS).
 - Phone QA again (2026-12-09, 28 scenarios incl. share, QR, kick, two rooms at once): all passed.
 
+- Meme decks (020, 2026-12-17): table `meme_decks` + `meme_cards.deck_id`: Εφτά μαζί (`eft_mazi`,
+  061-075), Ελληνικά media (`greek_media`, 076-081), Ξένα memes (`ksena`, the old 58 + 082-090).
+  88 image cards now (enough for 8 players / 10 rounds). Dealing unchanged: all decks mixed.
+  Source folders: `Documents/MEME_PHOTOS`; webp files 061-090 in `Documents/Meme_Photos_webp`.
+- More situations (021, 2026-12-17) from `Documents/erotiseisMEME`: Γενικά 117, Φοιτητές 111,
+  new categories Ποδόσφαιρο (`football`, 130) and 18+ (`adult`, 100). Duplicates skipped.
+  18+ #53 left out: the PDF has a missing word ("[;]"); add it in a new migration if wanted.
+- Load and race tests (2026-12-17, `loadtest/`, plain Node + supabase-js, anon key only):
+  - `race.mjs`: 10-30 identical calls at once (join a full room, start, submit, vote, timer
+    advances): 9/9 PASS, the server accepts exactly one (room row lock in `lock_my_room`).
+  - `load.mjs` 6 rooms x 4 players, 2 rounds: 1170 calls, 0 errors, 25 req/s; p50 568 ms,
+    p95 1763 ms. `smoke.mjs` (1 user, no load) showed 11-46 s spikes and a 5 s health check:
+    the slow part was the laptop's network, not the server. Real server time not measured yet
+    (Supabase Dashboard -> Reports -> Query Performance, or rerun from a stable connection).
+  - Every run leaves anonymous users in `auth.users` (race 4, load 4 per room, smoke 1).
+
 ## Next (in this order)
 1. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
    commit afterwards.
-2. **More meme images** (optional): the deck needs `7 * players + rounds - 1` cards for a full
-   game (65 for 8 players / 10 rounds; we have 58). New images go in a NEW migration.
+2. **Server latency** (optional): check Query Performance in the Supabase Dashboard, or rerun
+   `node --env-file=.env.local loadtest/load.mjs 6 2` from a stable connection (target p95 < 500 ms).
 
 ## Offered, not chosen yet
 - Splash only on the first open (not on every refresh).
@@ -84,8 +100,9 @@ Last updated: 2026-12-09
 - **Text mode**, chosen by the host from a menu (images are the default since 2026-12-06).
 - **Own or free-to-use images** before any public release (the current memes are fine only
   for a private game among friends).
-- **More categories** (e.g. 18+, football): only new rows in `categories` + situations.
-- **Meme cards per category**, if ever wanted (now all memes are shared).
+- More categories: done for 18+ and football (021). Others = new rows in `categories` + situations.
+- **Meme cards per category or deck picker**, if ever wanted (now all memes are shared; `deck_id`
+  from 020 makes this easier).
 
 ## Known limits / notes
 - A migration that already ran is never edited: fixes go in a new migration file.
