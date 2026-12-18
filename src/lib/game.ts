@@ -172,6 +172,13 @@ export async function sendHeartbeat(): Promise<void> {
   if (error) throw error
 }
 
+/** The server's clock in milliseconds (migration 022). Used by useServerClock. */
+export async function fetchServerTime(): Promise<number> {
+  const { data, error } = await supabase.rpc('server_now')
+  if (error) throw error
+  return new Date(data as string).getTime()
+}
+
 /** Host only, while paused: give up waiting and show the final scores. */
 export async function endPausedGame(): Promise<void> {
   const { error } = await supabase.rpc('end_paused_game')

@@ -7,6 +7,7 @@ import { StatusLine } from '../components/StatusLine'
 import { useChangeFlash } from '../hooks/useChangeFlash'
 import { useHeartbeat } from '../hooks/useHeartbeat'
 import { useLobby } from '../hooks/useLobby'
+import { useServerClock } from '../hooks/useServerClock'
 import { kickPlayer, leaveRoom } from '../lib/rooms'
 import { fetchCategories, startGame } from '../lib/game'
 import { errorMessage } from '../lib/errors'
@@ -116,6 +117,7 @@ function CheckIcon() {
 export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   const { state, reload } = useLobby(roomId)
   useHeartbeat(roomId) // in every phase, so the server knows who is still here
+  useServerClock() // so the timers are right even if this phone's clock is wrong
 
   // A moment after the lobby opens, fetch the game screens in the background.
   useEffect(() => {
