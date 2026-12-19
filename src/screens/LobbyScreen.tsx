@@ -215,13 +215,17 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
 
   const { room, players } = state
 
+  // A new key = a brand new screen. Without it, a phone that slept through a
+  // whole round would first show the old situation and cards when it wakes up.
+  const roundKey = `${room.round_number}-${room.current_situation_id}`
+
   // The game started (for everyone at once, via Realtime): show the choose screen.
   // Fewer than 3 connected during a game: everyone sees the pause screen.
   if (room.paused_seconds !== null)
     return withLoading(<PausedScreen room={room} players={players} userId={userId} onLeft={onLeft} />)
-  if (room.phase === 'choose') return withLoading(<ChooseScreen room={room} players={players} userId={userId} />)
-  if (room.phase === 'vote') return withLoading(<VoteScreen room={room} players={players} userId={userId} />)
-  if (room.phase === 'results') return withLoading(<ResultsScreen room={room} players={players} userId={userId} />)
+  if (room.phase === 'choose') return withLoading(<ChooseScreen key={roundKey} room={room} players={players} userId={userId} reload={reload} />)
+  if (room.phase === 'vote') return withLoading(<VoteScreen key={roundKey} room={room} players={players} userId={userId} reload={reload} />)
+  if (room.phase === 'results') return withLoading(<ResultsScreen key={roundKey} room={room} players={players} userId={userId} reload={reload} />)
   if (room.phase === 'finished')
     return withLoading(<FinishedScreen room={room} players={players} userId={userId} onLeft={onLeft} />)
   const isHost = room.host_player_id === userId

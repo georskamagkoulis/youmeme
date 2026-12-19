@@ -25,9 +25,10 @@ interface Props {
   room: Room
   players: Player[] // for my points in the top bar
   userId: string
+  reload: () => Promise<void> // reads the room again (useLobby)
 }
 
-export function ChooseScreen({ room, players, userId }: Props) {
+export function ChooseScreen({ room, players, userId, reload }: Props) {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0) // bump to retry
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -56,7 +57,7 @@ export function ChooseScreen({ room, players, userId }: Props) {
   }, [room.id, room.round_number, room.current_situation_id, attempt])
 
   const expired = secondsLeft === 0 && room.phase_ends_at !== null
-  useAdvanceOnExpire(expired)
+  useAdvanceOnExpire(expired, reload)
 
   if (load.status === 'loading') {
     return <LoadingScreen message="Μοιράζουμε τις κάρτες…" />

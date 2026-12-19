@@ -40,9 +40,10 @@ interface Props {
   room: Room
   players: Player[] // for my points in the top bar
   userId: string
+  reload: () => Promise<void> // reads the room again (useLobby)
 }
 
-export function VoteScreen({ room, players, userId }: Props) {
+export function VoteScreen({ room, players, userId, reload }: Props) {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -51,7 +52,7 @@ export function VoteScreen({ room, players, userId }: Props) {
   const secondsLeft = useCountdown(room.phase_ends_at)
   const progress = useRoundProgress(room.phase, room.round_number)
   const expired = secondsLeft === 0 && room.phase_ends_at !== null
-  useAdvanceOnExpire(expired)
+  useAdvanceOnExpire(expired, reload)
 
   // When a player leaves, the server deletes their card AND the votes for it.
   // So we reload the cards whenever the list of players changes (ids only,

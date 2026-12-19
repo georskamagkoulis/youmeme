@@ -4,11 +4,12 @@ import { LoadingScreen } from '../components/LoadingScreen'
 import { MemeCardFace } from '../components/MemeCardFace'
 import { GameTopBar } from '../components/GameTopBar'
 import { StatusLine } from '../components/StatusLine'
+import { SituationBox } from '../components/SituationBox'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
 import { useCountdown } from '../hooks/useCountdown'
 import { ScoreRow } from '../components/ScoreRow'
-import { fetchRoundResults, memeImageUrl, nextRound, preloadImages } from '../lib/game'
+import { fetchRoundResults, fetchSituation, memeImageUrl, nextRound, preloadImages } from '../lib/game'
 import type { RoundResult } from '../lib/game'
 import { errorMessage } from '../lib/errors'
 import type { Player, Room } from '../lib/types'
@@ -26,34 +27,39 @@ function pointsThisRound(results: RoundResult[]): Map<string, number> {
 
 type Load =
   | { status: 'loading' }
-  | { status: 'ready'; results: RoundResult[] }
+  | { status: 'ready'; situation: string | null; results: RoundResult[] }
   | { status: 'error'; message: string }
 
 interface Props {
   room: Room
   players: Player[] // already loaded (with fresh scores) by useLobby
   userId: string
+  reload: () => Promise<void> // reads the room again (useLobby)
 }
 
-export function ResultsScreen({ room, players, userId }: Props) {
+export function ResultsScreen({ room, players, userId, reload }: Props) {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const [skipping, setSkipping] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const secondsLeft = useCountdown(room.phase_ends_at)
   // After 8 seconds anyone's phone may ask the server for the next round.
-  useAdvanceOnExpire(secondsLeft === 0 && room.phase_ends_at !== null)
+  useAdvanceOnExpire(secondsLeft === 0 && room.phase_ends_at !== null, reload)
 
   useEffect(() => {
     let cancelled = false
-    fetchRoundResults()
-      .then(async (results) => {
+    const situationId = room.current_situation_id
+    Promise.all([
+      // Only a reminder here: if it fails, still show the results without it.
+      situationId === null ? null : fetchSituation(situationId).catch(() => null),
+      fetchRoundResults().then(async (results) => {
         // Same as the vote screen: show the cards with their pictures already there.
         await preloadImages(results.flatMap((r) => (r.card_image ? [memeImageUrl(r.card_image)] : [])))
         return results
-      })
-      .then((results) => {
-        if (!cancelled) setLoad({ status: 'ready', results })
+      }),
+    ])
+      .then(([situation, results]) => {
+        if (!cancelled) setLoad({ status: 'ready', situation, results })
       })
       .catch((err: unknown) => {
         if (!cancelled) setLoad({ status: 'error', message: errorMessage(err) })
@@ -61,7 +67,7 @@ export function ResultsScreen({ room, players, userId }: Props) {
     return () => {
       cancelled = true
     }
-  }, [room.id, room.round_number, attempt])
+  }, [room.id, room.round_number, room.current_situation_id, attempt])
 
   if (load.status === 'loading') {
     return <LoadingScreen message="Μετράμε τις ψήφους…" />
@@ -120,6 +126,8 @@ export function ResultsScreen({ room, players, userId }: Props) {
         <p className="section-label" role="status" aria-live="polite">
           Αποτελέσματα γύρου
         </p>
+
+        {load.situation !== null && <SituationBox text={load.situation} small />}
 
         <ul className="result-list" aria-label="Κάρτες του γύρου">
           {load.results.map((r) => (
