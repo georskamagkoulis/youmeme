@@ -76,20 +76,21 @@ Last updated: 2026-12-25
     advances): 9/9 PASS, the server accepts exactly one (room row lock in `lock_my_room`).
   - `load.mjs` 6 rooms x 4 players, 2 rounds: 1170 calls, 0 errors, 25 req/s; p50 568 ms,
     p95 1763 ms. `smoke.mjs` (1 user, no load) showed 11-46 s spikes and a 5 s health check:
-    the slow part was the laptop's network, not the server. Real server time not measured yet
-    (Supabase Dashboard -> Reports -> Query Performance, or rerun from a stable connection).
+    the slow part was the laptop's network, not the server.
+    Measured again on 2026-12-25, see below.
   - Every run leaves anonymous users in `auth.users` (race 4, load 4 per room, smoke 1).
 - Timers follow the server's clock (022, 2026-12-18): each phone measures its offset with
   `server_now()` (`src/lib/serverClock.ts`), so a phone with a wrong clock shows the right time.
 - Vitest is set up (`npm test`); first tests: `src/lib/serverClock.test.ts`.
 - The current situation is always shown, also on the results screen (2026-12-19): new screen
   per round, and the room reloads when a timer ends in case a Realtime message was lost.
+- Server latency measured (2026-12-25, stable connection): `load.mjs 6 2` PASS: 1293 calls,
+  0 errors, 51 req/s, p50 99 ms, p95 293 ms, p99 424 ms (target p95 < 500 ms). The slow run of
+  2026-12-17 was the laptop's network. Not covered: Realtime messages and image loading.
 
 ## Next (in this order)
 1. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
    commit afterwards.
-2. **Server latency** (optional): check Query Performance in the Supabase Dashboard, or rerun
-   `node --env-file=.env.local loadtest/load.mjs 6 2` from a stable connection (target p95 < 500 ms).
 
 ## Offered, not chosen yet
 - Splash only on the first open (not on every refresh).
