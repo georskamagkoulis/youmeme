@@ -87,13 +87,14 @@ Last updated: 2026-12-25
 - Server latency measured (2026-12-25, stable connection): `load.mjs 6 2` PASS: 1293 calls,
   0 errors, 51 req/s, p50 99 ms, p95 293 ms, p99 424 ms (target p95 < 500 ms). The slow run of
   2026-12-17 was the laptop's network. Not covered: Realtime messages and image loading.
+- Splash only when the app opens, not on refresh (2026-12-25): `public/splash-once.js` keeps a
+  mark in `sessionStorage`.
 
 ## Next (in this order)
 1. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
    commit afterwards.
 
 ## Offered, not chosen yet
-- Splash only on the first open (not on every refresh).
 - A sharper logo (now 320px; needs a ~960px source from the developer).
 - More Vitest tests, as prediction / fill-in exercises for the developer (only the server clock
   is covered; scoring, ties and phases are covered by the SQL tests).

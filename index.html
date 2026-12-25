@@ -27,6 +27,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="YouMeme" />
+    <!-- Adds class "splash-seen" to <html> on a refresh. Not async/defer: it must run before the first paint. -->
+    <script src="/splash-once.js"></script>
     <!--
       Splash screen. This CSS is inline on purpose: it works from the very first paint,
       before any JS or CSS file has downloaded (so no white flash).
@@ -51,6 +53,9 @@
         z-index: 100;
         background: #111827;
         transition: opacity 250ms ease;
+      }
+      .splash-seen #splash {
+        display: none;
       }
       #splash.splash-out {
         opacity: 0;
