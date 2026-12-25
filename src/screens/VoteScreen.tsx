@@ -5,21 +5,20 @@ import { Button } from '../components/Button'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { MemeCardFace } from '../components/MemeCardFace'
 import { GameTopBar } from '../components/GameTopBar'
-import { SituationBox } from '../components/SituationBox'
+import { PromptBox } from '../components/PromptBox'
 import { StatusLine } from '../components/StatusLine'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
 import { useCountdown } from '../hooks/useCountdown'
 import {
   castVote,
-  fetchMySubmission,
   fetchMyVote,
-  fetchSituation,
+  fetchPrompt,
   fetchVoteOptions,
   memeImageUrl,
   preloadImages,
 } from '../lib/game'
-import type { VoteOption } from '../lib/game'
+import type { Prompt, VoteOption } from '../lib/game'
 import { errorMessage } from '../lib/errors'
 import type { Player, Room } from '../lib/types'
 
@@ -29,9 +28,8 @@ type Load =
   | { status: 'loading' }
   | {
       status: 'ready'
-      situation: string
+      prompt: Prompt
       options: VoteOption[]
-      myCardId: number | null // my own card: shown but not votable
       votedFor: string | null // submission id I voted for
     }
   | { status: 'error'; message: string }
@@ -62,29 +60,27 @@ export function VoteScreen({ room, players, userId, reload }: Props) {
 
   useEffect(() => {
     let cancelled = false
-    const situationId = room.current_situation_id
-    if (situationId === null) return
+    const promptIds = { current_situation_id: room.current_situation_id, current_meme_id: room.current_meme_id }
 
     Promise.all([
-      fetchSituation(situationId),
+      fetchPrompt(promptIds),
       // Wait for the pictures too, so the cards flip with their images already there.
       fetchVoteOptions().then(async (options) => {
         await preloadImages(options.flatMap((o) => (o.imageUrl ? [memeImageUrl(o.imageUrl)] : [])))
         return options
       }),
-      fetchMySubmission(),
       fetchMyVote(),
     ])
-      .then(([situation, options, mine, votedFor]) => {
-        if (cancelled) return
+      .then(([prompt, options, votedFor]) => {
+        if (cancelled || prompt === null) return
         // I had voted, and now the server has no vote from me: the card left with its player.
         if (votedForRef.current !== null && votedFor === null) {
-          setNotice('Η κάρτα που ψήφισες έφυγε μαζί με τον παίκτη της. Ψήφισε ξανά!')
+          setNotice('Αυτό που ψήφισες έφυγε μαζί με τον παίκτη του. Ψήφισε ξανά!')
         }
         votedForRef.current = votedFor
         // A card I had picked (not sent yet) may be gone too.
         setSelectedId((id) => (id !== null && options.some((o) => o.submissionId === id) ? id : null))
-        setLoad({ status: 'ready', situation, options, myCardId: mine?.id ?? null, votedFor })
+        setLoad({ status: 'ready', prompt, options, votedFor })
       })
       .catch((err: unknown) => {
         if (!cancelled) setLoad({ status: 'error', message: errorMessage(err) })
@@ -93,10 +89,10 @@ export function VoteScreen({ room, players, userId, reload }: Props) {
     return () => {
       cancelled = true
     }
-  }, [room.id, room.round_number, room.current_situation_id, attempt, playerIds])
+  }, [room.id, room.round_number, room.current_situation_id, room.current_meme_id, attempt, playerIds])
 
   if (load.status === 'loading') {
-    return <LoadingScreen message="Ανακατεύουμε τις κάρτες…" />
+    return <LoadingScreen message={room.game_mode === 'caption' ? 'Ανακατεύουμε τις λεζάντες…' : 'Ανακατεύουμε τις κάρτες…'} />
   }
 
   if (load.status === 'error') {
@@ -139,7 +135,9 @@ export function VoteScreen({ room, players, userId, reload }: Props) {
     }
   }
 
-  const { situation, options, myCardId, votedFor } = current
+  const { prompt, options, votedFor } = current
+  const captions = prompt.kind === 'meme'
+  const question = captions ? 'Ποια είναι η καλύτερη;' : 'Ποιο είναι το πιο αστείο;'
   const locked = votedFor !== null || expired || sending
 
   // progress = how many connected players already voted (only the numbers).
@@ -149,8 +147,8 @@ export function VoteScreen({ room, players, userId, reload }: Props) {
   if (votedFor && left > 0) status = `Ψήφισες! Περιμένουμε ${left} ακόμα (${count})`
   else if (votedFor) status = 'Ψήφισες! Περιμένουμε τους άλλους…'
   else if (expired) status = 'Τέλος χρόνου!'
-  else if (count) status = `Ποιο είναι το πιο αστείο; · ${count} ψήφισαν`
-  else status = 'Ποιο είναι το πιο αστείο;'
+  else if (count) status = `${question} · ${count} ψήφισαν`
+  else status = question
 
   const myPoints = players.find((p) => p.id === userId)?.score ?? 0
 
@@ -161,15 +159,15 @@ export function VoteScreen({ room, players, userId, reload }: Props) {
       <Timer secondsLeft={secondsLeft} totalSeconds={VOTE_SECONDS} />
 
       <div className="screen-body screen-body-game">
-        <SituationBox text={situation} small />
+        <PromptBox prompt={prompt} />
 
         <p className="section-label" role="status" aria-live="polite">
           {status}
         </p>
 
-        <ul className="vote-list" aria-label="Κάρτες για ψήφο">
+        <ul className={`vote-list ${captions ? 'vote-list-captions' : ''}`} aria-label={captions ? 'Λεζάντες για ψήφο' : 'Κάρτες για ψήφο'}>
           {options.map((o, index) => {
-            const mine = o.cardId === myCardId
+            const mine = o.isMine // shown but not votable
             const chosen = o.submissionId === (votedFor ?? selectedId)
             return (
               // --i = position in the list: the CSS uses it to flip the cards one after another.

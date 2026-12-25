@@ -11,7 +11,7 @@ import { useServerClock } from '../hooks/useServerClock'
 import { kickPlayer, leaveRoom } from '../lib/rooms'
 import { fetchCategories, startGame } from '../lib/game'
 import { errorMessage } from '../lib/errors'
-import { MIN_PLAYERS } from '../lib/types'
+import { MIN_PLAYERS, MODE_NAMES } from '../lib/types'
 import type { Category } from '../lib/types'
 
 // Lazy loading: these screens (and the QR library) are separate files that the
@@ -19,6 +19,7 @@ import type { Category } from '../lib/types'
 // are kept here so the lobby can also fetch the game screens early, in the
 // background, while everyone waits (see preloadGameScreens).
 const loadChoose = () => import('./ChooseScreen')
+const loadCaption = () => import('./CaptionScreen')
 const loadVote = () => import('./VoteScreen')
 const loadResults = () => import('./ResultsScreen')
 const loadFinished = () => import('./FinishedScreen')
@@ -26,6 +27,7 @@ const loadPaused = () => import('./PausedScreen')
 const loadSettings = () => import('./SettingsScreen')
 
 const ChooseScreen = lazy(() => loadChoose().then((m) => ({ default: m.ChooseScreen })))
+const CaptionScreen = lazy(() => loadCaption().then((m) => ({ default: m.CaptionScreen })))
 const VoteScreen = lazy(() => loadVote().then((m) => ({ default: m.VoteScreen })))
 const ResultsScreen = lazy(() => loadResults().then((m) => ({ default: m.ResultsScreen })))
 const FinishedScreen = lazy(() => loadFinished().then((m) => ({ default: m.FinishedScreen })))
@@ -35,7 +37,7 @@ const JoinQr = lazy(() => import('../components/JoinQr').then((m) => ({ default:
 
 /** Downloads the game screens in the background, so "Ξεκίνα" never waits for them. */
 function preloadGameScreens() {
-  for (const load of [loadChoose, loadVote, loadResults, loadFinished, loadPaused, loadSettings]) {
+  for (const load of [loadChoose, loadCaption, loadVote, loadResults, loadFinished, loadPaused, loadSettings]) {
     void load().catch(() => {}) // a failed early fetch is retried when the screen is really needed
   }
 }
@@ -171,7 +173,7 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
   // so they come before the early returns below ('' = not loaded yet).
   const ready = state.status === 'ready' ? state : null
   const settingsKey = ready
-    ? `${ready.room.total_rounds}|${ready.room.categories.join(',')}|${ready.room.max_players}`
+    ? `${ready.room.total_rounds}|${ready.room.categories.join(',')}|${ready.room.max_players}|${ready.room.game_mode}`
     : ''
   const settingsFlash = useChangeFlash(settingsKey, 900)
   const enoughNow = ready ? ready.players.filter((p) => p.is_active).length >= MIN_PLAYERS : null
@@ -217,12 +219,14 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
 
   // A new key = a brand new screen. Without it, a phone that slept through a
   // whole round would first show the old situation and cards when it wakes up.
-  const roundKey = `${room.round_number}-${room.current_situation_id}`
+  const roundKey = `${room.round_number}-${room.current_situation_id}-${room.current_meme_id}`
 
   // The game started (for everyone at once, via Realtime): show the choose screen.
   // Fewer than 3 connected during a game: everyone sees the pause screen.
   if (room.paused_seconds !== null)
     return withLoading(<PausedScreen room={room} players={players} userId={userId} onLeft={onLeft} />)
+  if (room.phase === 'choose' && room.game_mode === 'caption')
+    return withLoading(<CaptionScreen key={roundKey} room={room} players={players} userId={userId} reload={reload} />)
   if (room.phase === 'choose') return withLoading(<ChooseScreen key={roundKey} room={room} players={players} userId={userId} reload={reload} />)
   if (room.phase === 'vote') return withLoading(<VoteScreen key={roundKey} room={room} players={players} userId={userId} reload={reload} />)
   if (room.phase === 'results') return withLoading(<ResultsScreen key={roundKey} room={room} players={players} userId={userId} reload={reload} />)
@@ -413,8 +417,14 @@ export function LobbyScreen({ roomId, userId, onLeft }: Props) {
         >
           <span className="field-label">Επιλογές Παιχνιδιού</span>
           <dl className="options-list">
-            <dt>Κατηγορία</dt>
-            <dd>{categoryNames}</dd>
+            <dt>Παιχνίδι</dt>
+            <dd>{MODE_NAMES[room.game_mode]}</dd>
+            {room.game_mode === 'classic' && (
+              <>
+                <dt>Κατηγορία</dt>
+                <dd>{categoryNames}</dd>
+              </>
+            )}
             <dt>Γύροι</dt>
             <dd>{room.total_rounds}</dd>
             <dt>Παίκτες</dt>

@@ -2,6 +2,11 @@
 
 export type Phase = 'lobby' | 'choose' | 'vote' | 'results' | 'finished'
 
+/** classic = play a card for a situation, caption = write a caption for a shared meme. */
+export type GameMode = 'classic' | 'caption'
+
+export const MODE_NAMES: Record<GameMode, string> = { classic: 'Κλασικό', caption: 'Λεζάντα' }
+
 export interface Room {
   id: string
   code: string
@@ -11,7 +16,9 @@ export interface Room {
   total_rounds: number
   categories: string[] // category ids the host picked, e.g. ['general', 'students']
   max_players: number // 3-8, set by the host in the game settings
-  current_situation_id: number | null
+  game_mode: GameMode
+  current_situation_id: number | null // classic mode only
+  current_meme_id: number | null // caption mode only: the meme everyone sees
   phase_ends_at: string | null
   paused_seconds: number | null // not null = paused (fewer than 3 active players)
 }
@@ -52,3 +59,6 @@ export const MAX_PLAYERS = 8
 // Same limits as the server check in start_game (and the rooms table).
 export const MIN_ROUNDS = 5
 export const MAX_ROUNDS = 10
+
+// Same limit as private.clean_caption (migration 023).
+export const MAX_CAPTION = 80

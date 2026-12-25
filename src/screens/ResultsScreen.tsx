@@ -4,13 +4,13 @@ import { LoadingScreen } from '../components/LoadingScreen'
 import { MemeCardFace } from '../components/MemeCardFace'
 import { GameTopBar } from '../components/GameTopBar'
 import { StatusLine } from '../components/StatusLine'
-import { SituationBox } from '../components/SituationBox'
+import { PromptBox } from '../components/PromptBox'
 import { Timer } from '../components/Timer'
 import { useAdvanceOnExpire } from '../hooks/useAdvanceOnExpire'
 import { useCountdown } from '../hooks/useCountdown'
 import { ScoreRow } from '../components/ScoreRow'
-import { fetchRoundResults, fetchSituation, memeImageUrl, nextRound, preloadImages } from '../lib/game'
-import type { RoundResult } from '../lib/game'
+import { fetchPrompt, fetchRoundResults, memeImageUrl, nextRound, preloadImages } from '../lib/game'
+import type { Prompt, RoundResult } from '../lib/game'
 import { errorMessage } from '../lib/errors'
 import type { Player, Room } from '../lib/types'
 
@@ -27,7 +27,7 @@ function pointsThisRound(results: RoundResult[]): Map<string, number> {
 
 type Load =
   | { status: 'loading' }
-  | { status: 'ready'; situation: string | null; results: RoundResult[] }
+  | { status: 'ready'; prompt: Prompt | null; results: RoundResult[] }
   | { status: 'error'; message: string }
 
 interface Props {
@@ -48,18 +48,18 @@ export function ResultsScreen({ room, players, userId, reload }: Props) {
 
   useEffect(() => {
     let cancelled = false
-    const situationId = room.current_situation_id
+    const promptIds = { current_situation_id: room.current_situation_id, current_meme_id: room.current_meme_id }
     Promise.all([
       // Only a reminder here: if it fails, still show the results without it.
-      situationId === null ? null : fetchSituation(situationId).catch(() => null),
+      fetchPrompt(promptIds).catch(() => null),
       fetchRoundResults().then(async (results) => {
         // Same as the vote screen: show the cards with their pictures already there.
         await preloadImages(results.flatMap((r) => (r.card_image ? [memeImageUrl(r.card_image)] : [])))
         return results
       }),
     ])
-      .then(([situation, results]) => {
-        if (!cancelled) setLoad({ status: 'ready', situation, results })
+      .then(([prompt, results]) => {
+        if (!cancelled) setLoad({ status: 'ready', prompt, results })
       })
       .catch((err: unknown) => {
         if (!cancelled) setLoad({ status: 'error', message: errorMessage(err) })
@@ -67,7 +67,7 @@ export function ResultsScreen({ room, players, userId, reload }: Props) {
     return () => {
       cancelled = true
     }
-  }, [room.id, room.round_number, room.current_situation_id, attempt])
+  }, [room.id, room.round_number, room.current_situation_id, room.current_meme_id, attempt])
 
   if (load.status === 'loading') {
     return <LoadingScreen message="Μετράμε τις ψήφους…" />
@@ -127,9 +127,18 @@ export function ResultsScreen({ room, players, userId, reload }: Props) {
           Αποτελέσματα γύρου
         </p>
 
-        {load.situation !== null && <SituationBox text={load.situation} small />}
+        {load.prompt !== null && <PromptBox prompt={load.prompt} />}
 
-        <ul className="result-list" aria-label="Κάρτες του γύρου">
+        {/* Fewer than 2 captions: the server skipped the vote (023). */}
+        {room.game_mode === 'caption' && load.results.length < 2 && (
+          <p className="action-hint">
+            {load.results.length === 0
+              ? 'Κανείς δεν πρόλαβε λεζάντα. Πάμε παρακάτω!'
+              : 'Μόνο μία λεζάντα, οπότε δεν έγινε ψηφοφορία.'}
+          </p>
+        )}
+
+        <ul className="result-list" aria-label={room.game_mode === 'caption' ? 'Λεζάντες του γύρου' : 'Κάρτες του γύρου'}>
           {load.results.map((r) => (
             <li key={r.submission_id} className={`result-row ${r.is_winner ? 'result-winner' : ''}`}>
               <span className={`result-text ${r.card_image ? 'result-image' : ''}`}>

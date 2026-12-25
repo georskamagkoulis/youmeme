@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../components/Button'
 import { CategoryPicker } from '../components/CategoryPicker'
+import { ModePicker } from '../components/ModePicker'
 import { NumberPicker } from '../components/NumberPicker'
 import { StatusLine } from '../components/StatusLine'
 import { updateSettings } from '../lib/game'
@@ -22,6 +23,7 @@ interface Props {
  */
 export function SettingsScreen({ room, playerCount, categories, onClose }: Props) {
   const [rounds, setRounds] = useState(room.total_rounds)
+  const [mode, setMode] = useState(room.game_mode)
   const [picked, setPicked] = useState(room.categories)
   const [maxPlayers, setMaxPlayers] = useState(room.max_players)
   const [saving, setSaving] = useState(false)
@@ -33,7 +35,7 @@ export function SettingsScreen({ room, playerCount, categories, onClose }: Props
     setSaving(true)
     setNotice(null)
     try {
-      await updateSettings(rounds, picked, limit)
+      await updateSettings(rounds, picked, limit, mode)
       onClose()
     } catch (err) {
       setNotice(errorMessage(err))
@@ -50,7 +52,9 @@ export function SettingsScreen({ room, playerCount, categories, onClose }: Props
         </button>
       </div>
 
-      <div className="screen-body">
+      <div className="screen-body screen-body-top">
+        <ModePicker value={mode} disabled={saving} onChange={setMode} />
+
         <NumberPicker
           legend="Γύροι"
           name="rounds"
@@ -61,7 +65,8 @@ export function SettingsScreen({ room, playerCount, categories, onClose }: Props
           onChange={setRounds}
         />
 
-        {categories.length > 1 && (
+        {/* Caption mode has no situations, so no categories to pick. */}
+        {mode === 'classic' && categories.length > 1 && (
           <CategoryPicker categories={categories} value={picked} disabled={saving} onChange={setPicked} />
         )}
 

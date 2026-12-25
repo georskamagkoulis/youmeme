@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Category, MemeCard } from './types'
+import type { Category, GameMode, MemeCard, Room } from './types'
 
 /** Host only. The server checks host, phase, player count, rounds and categories; we just call it. */
 export async function startGame(totalRounds: number, categories: string[]): Promise<void> {
@@ -8,11 +8,17 @@ export async function startGame(totalRounds: number, categories: string[]): Prom
 }
 
 /** Host only, in the lobby. The server checks everything; Realtime shows the change to all. */
-export async function updateSettings(totalRounds: number, categories: string[], maxPlayers: number): Promise<void> {
+export async function updateSettings(
+  totalRounds: number,
+  categories: string[],
+  maxPlayers: number,
+  gameMode: GameMode,
+): Promise<void> {
   const { error } = await supabase.rpc('update_settings', {
     p_total_rounds: totalRounds,
     p_categories: categories,
     p_max_players: maxPlayers,
+    p_game_mode: gameMode,
   })
   if (error) throw error
 }
@@ -77,13 +83,43 @@ export async function fetchSituation(id: number): Promise<string> {
   return (data as { text: string }).text
 }
 
+export async function fetchMeme(id: number): Promise<MemeCard> {
+  const { data, error } = await supabase.from('meme_cards').select('id, text, image_url').eq('id', id).single()
+  if (error) throw error
+  return data as MemeCard
+}
+
+/** What a round is about: a situation (classic) or a meme (caption mode). */
+export type Prompt = { kind: 'situation'; text: string } | { kind: 'meme'; meme: MemeCard }
+
+/** The room's current prompt, with its picture already downloaded. null between rounds. */
+export async function fetchPrompt(
+  room: Pick<Room, 'current_situation_id' | 'current_meme_id'>,
+): Promise<Prompt | null> {
+  if (room.current_meme_id !== null) {
+    const meme = await fetchMeme(room.current_meme_id)
+    await preloadImages(meme.image_url ? [memeImageUrl(meme.image_url)] : [])
+    return { kind: 'meme', meme }
+  }
+  if (room.current_situation_id !== null) {
+    return { kind: 'situation', text: await fetchSituation(room.current_situation_id) }
+  }
+  return null
+}
+
+/** Caption mode: send my caption for the current round. The server cleans and checks it. */
+export async function submitCaption(text: string): Promise<void> {
+  const { error } = await supabase.rpc('submit_caption', { p_text: text })
+  if (error) throw error
+}
+
 /** Play one card from my hand in the current round. */
 export async function submitCard(cardId: number): Promise<void> {
   const { error } = await supabase.rpc('submit_card', { p_card_id: cardId })
   if (error) throw error
 }
 
-/** The card I already played this round, or null. Needed after a refresh. */
+/** What I already sent this round, or null. Needed after a refresh. A caption comes back as `text`, without id and image. */
 export async function fetchMySubmission(): Promise<MemeCard | null> {
   const { data, error } = await supabase.rpc('my_submission')
   if (error) throw error
@@ -100,28 +136,28 @@ export async function advanceIfExpired(): Promise<boolean> {
   return data as boolean
 }
 
-/** A card shown in the vote phase. Anonymous: the owner is not included. */
+/** A card or caption shown in the vote phase. Anonymous: only "mine or not" is included. */
 export interface VoteOption {
   submissionId: string
-  cardId: number
-  text: string
-  imageUrl: string | null
+  text: string // the caption, or the card's description
+  imageUrl: string | null // null for captions
+  isMine: boolean
 }
 
 /**
- * This round's submitted cards, from public.vote_options() (migration 018).
+ * This round's submitted cards, from public.vote_options() (migrations 018, 023).
  * The server only answers in the vote/results phase, never says who played
  * which card, and keeps the same random order on every phone and reload.
  */
 export async function fetchVoteOptions(): Promise<VoteOption[]> {
   const { data, error } = await supabase.rpc('vote_options')
   if (error) throw error
-  const rows = data as { submission_id: string; card_id: number; text: string; image_url: string | null }[]
+  const rows = data as { submission_id: string; text: string; image_url: string | null; is_mine: boolean }[]
   return rows.map((r) => ({
     submissionId: r.submission_id,
-    cardId: r.card_id,
     text: r.text,
     imageUrl: r.image_url,
+    isMine: r.is_mine,
   }))
 }
 

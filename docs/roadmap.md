@@ -92,10 +92,15 @@ Last updated: 2026-12-25
 - Security review before the playtest (2026-12-25): migrations 019-022 and the new client code,
   no findings. It read the code only, not the live database: still check in the Network tab that
   other players' hands and submissions do not appear before the reveal.
+- First playtest with friends: done (by 2026-12-25).
+- Caption mode "Λεζάντα" (023, 2026-12-25): the host picks Κλασικό / Λεζάντα in the settings;
+  everyone gets the same meme, writes a caption (60s, 80 characters), then votes. Rules in
+  CLAUDE.md. Screens: `CaptionScreen`, shared `PromptBox` on vote and results. SQL test:
+  `supabase/tests/caption_mode.sql` (PASS). Tested on phones by the developer.
 
 ## Next (in this order)
-1. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
-   commit afterwards.
+1. **Playtest the caption mode with friends.** Fix one thing per commit afterwards.
+2. `supabase/tests/categories.sql` fails since 021: it expects the old number of situations (61).
 
 ## Offered, not chosen yet
 - A sharper logo (now 320px; needs a ~960px source from the developer).
@@ -114,6 +119,8 @@ Last updated: 2026-12-25
   from 020 makes this easier).
 
 ## Known limits / notes
+- Accepted: in caption mode, if only two players wrote and one leaves during the vote, the
+  other caption stays alone in the vote (the timer still moves the game on).
 - A migration that already ran is never edited: fixes go in a new migration file.
 - Locked phones stop heartbeats: after 30s the player is "εκτός" and misses that round's card.
 - Test room codes `TST..` would collide with a real room using the same code (very unlikely).
