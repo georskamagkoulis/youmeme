@@ -89,6 +89,9 @@ Last updated: 2026-12-25
   2026-12-17 was the laptop's network. Not covered: Realtime messages and image loading.
 - Splash only when the app opens, not on refresh (2026-12-25): `public/splash-once.js` keeps a
   mark in `sessionStorage`.
+- Security review before the playtest (2026-12-25): migrations 019-022 and the new client code,
+  no findings. It read the code only, not the live database: still check in the Network tab that
+  other players' hands and submissions do not appear before the reveal.
 
 ## Next (in this order)
 1. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
