@@ -38,10 +38,17 @@ Greek multiplayer party game for 3-8 friends in the same room. Each player joins
 - Scoring: 1 point per vote received to the card's owner. Ties share the round bonus: +1 extra point to each tied top card owner. Show who played which card only after voting ends.
 - After the last round: final leaderboard, option "play again" with the same room.
 
+### Caption mode (Λεζάντα, `rooms.game_mode = 'caption'`)
+The host picks the mode in the lobby settings; the default is `classic` (the rules above). Same phases, voting and scoring, except:
+- Each round everyone sees the same random meme. No situation, no hands, no categories. A room sees every meme once before any repeats (also across "play again").
+- Every player secretly writes one caption, 1-80 characters. Timer 60 seconds. About 2 seconds before it ends, the phone sends what is written so far (the server refuses late ones); nothing written = no entry this round, but the player still votes.
+- Fewer than 2 captions: no vote, straight to results, no points.
+
 ## Phase state machine
 `lobby -> choose -> vote -> results -> (choose | finished)`
 - lobby -> choose: host starts, >= 3 connected players.
 - choose -> vote: all players submitted OR timer ends.
+- choose -> results: caption mode only, fewer than 2 captions.
 - vote -> results: all players voted OR timer ends.
 - results -> choose: host or auto after 8 seconds, if rounds remain.
 - results -> finished: last round done.
@@ -50,13 +57,13 @@ Greek multiplayer party game for 3-8 friends in the same room. Each player joins
 - A player may leave in any phase (also mid-game): their row is deleted with their hand, submission and votes; host moves on; then the disconnect rules apply (pause below 3, stop waiting for them).
 
 ## Data model (draft, adjust with migrations)
-- `rooms` (id, code, host_player_id, phase, round_number, total_rounds, categories text[], current_situation_id, phase_ends_at, created_at)
+- `rooms` (id, code, host_player_id, phase, round_number, total_rounds, categories text[], game_mode, current_situation_id, current_meme_id, phase_ends_at, created_at)
 - `categories` (id text, e.g. 'general', name, sort_order); every `situation_cards` row has a `category_id`
 - `players` (id = auth user id, room_id, nickname, score, is_active, joined_at)
 - `situation_cards` (id, text) and `meme_cards` (id, text, image_url nullable, deck_id) - seed data in Greek. For image cards, `text` is a short description used as alt text.
 - `meme_decks` (id text, e.g. 'ksena', name, sort_order): groups of image cards (`eft_mazi`, `greek_media`, `ksena`). Dealing mixes all decks.
 - `hands` (room_id, player_id, card_id, used boolean), primary key (room_id, player_id, card_id)
-- `submissions` (room_id, round_number, player_id, card_id)
+- `submissions` (room_id, round_number, player_id, card_id or caption)
 - `votes` (room_id, round_number, voter_id, submission_id) with unique (room_id, round_number, voter_id) and a check that you cannot vote for your own submission
 
 ## Content rules
@@ -71,7 +78,7 @@ Greek multiplayer party game for 3-8 friends in the same room. Each player joins
 - Do not make it look like a generic AI template: simple bold typography, a playful but readable palette, consistent spacing.
 
 ## Out of scope for MVP
-Custom cards, photo upload, GIFs, AI meme generator, extra game modes, payments, accounts, chat.
+Custom cards, photo upload, GIFs, AI meme generator, game modes other than classic and caption, payments, accounts, chat.
 
 ## Definition of done (per feature)
 - Works on a real phone, not only desktop.
