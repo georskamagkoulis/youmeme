@@ -1,6 +1,7 @@
 -- supabase/tests/categories.sql
 -- Tests situation categories (migration 012):
 --   * the old 30 draft situations are gone, every situation has a category,
+--   * every category has at least 10 situations (enough for the longest game),
 --   * start_game without categories = Γενικά only,
 --   * only the chosen categories are played, and both can be mixed,
 --   * bad category lists are rejected, and so is a category with too few situations.
@@ -104,18 +105,25 @@ declare
   v_players uuid[];
   v_cats    text[];
   v_ok      boolean;
+  v_small   text;  -- categories with too few situations
 begin
   -- The data itself
   perform pg_temp.must(not exists (select 1 from public.situation_cards where category_id is null),
     'every situation has a category');
-  perform pg_temp.must((select count(*) from public.situation_cards where category_id = 'general') = 61,
-    '61 Γενικά situations');
-  perform pg_temp.must((select count(*) from public.situation_cards where category_id = 'students') = 58,
-    '58 Φοιτητές situations');
+  -- No exact numbers here: they change whenever situations are added.
+  select string_agg(format('%s: %s', x.id, x.n), ', ') into v_small
+  from (
+    select c.id, count(sc.id) as n
+    from public.categories c
+    left join public.situation_cards sc on sc.category_id = c.id
+    group by c.id
+  ) x
+  where x.n < 10;
+  perform pg_temp.must(v_small is null, format('every category has at least 10 situations (too few: %s)', v_small));
   perform pg_temp.must(not exists (
     select 1 from public.situation_cards where text = 'Όταν λες ότι θα φύγεις νωρίς από το πάρτι'
   ), 'the old draft situations are gone');
-  return next 'PASS 61 Γενικά + 58 Φοιτητές, old drafts deleted';
+  return next 'PASS every category has at least 10 situations, old drafts deleted';
 
   select o_room, o_players into v_room, v_players from pg_temp.make_room('TSTCT', 3);
   perform pg_temp.act_as(v_players[1]);

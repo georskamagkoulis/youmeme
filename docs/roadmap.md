@@ -100,7 +100,6 @@ Last updated: 2026-12-25
 
 ## Next (in this order)
 1. **Playtest the caption mode with friends.** Fix one thing per commit afterwards.
-2. `supabase/tests/categories.sql` fails since 021: it expects the old number of situations (61).
 
 ## Offered, not chosen yet
 - A sharper logo (now 320px; needs a ~960px source from the developer).
