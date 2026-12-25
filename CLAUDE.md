@@ -37,6 +37,9 @@ Greek multiplayer party game for 3-8 friends in the same room. Each player joins
 - Vote phase: every player votes for one card, but NOT their own. Timer 30 seconds; no vote = no vote.
 - Scoring: 1 point per vote received to the card's owner. Ties share the round bonus: +1 extra point to each tied top card owner. Show who played which card only after voting ends.
 - After the last round: final leaderboard, option "play again" with the same room.
+- Awards on the final screen (both modes, no points, never show who voted for whom; an award without a winner is not shown):
+  - Best card / caption of the night: most votes in one round; a tie goes to the earliest round.
+  - "Παρεξηγημένη ιδιοφυΐα": most rounds without a vote, at least 2; ties share it. Rounds where nobody voted, or without an entry, do not count.
 
 ### Caption mode (Λεζάντα, `rooms.game_mode = 'caption'`)
 The host picks the mode in the lobby settings; the default is `classic` (the rules above). Same phases, voting and scoring, except:
