@@ -1,11 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { AwardList } from '../components/AwardList'
 import { Button } from '../components/Button'
 import { ScoreRow } from '../components/ScoreRow'
 import { StatusLine } from '../components/StatusLine'
-import { playAgain } from '../lib/game'
+import { fetchGameAwards, playAgain } from '../lib/game'
+import type { GameAward } from '../lib/game'
 import { leaveRoom } from '../lib/rooms'
 import { errorMessage } from '../lib/errors'
 import type { Player, Room } from '../lib/types'
+
+// On a slow network, show the ranking without the awards after this long.
+const AWARDS_WAIT_MS = 3000
 
 interface Props {
   room: Room
@@ -17,6 +22,29 @@ interface Props {
 export function FinishedScreen({ room, players, userId, onLeft }: Props) {
   const [busy, setBusy] = useState<'again' | 'leave' | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [awards, setAwards] = useState<GameAward[] | null>(null) // null = still loading
+
+  // Loaded when the screen opens, and again when the phone wakes up: it may have
+  // slept through a whole new game, and this screen would show the old awards.
+  // They are an extra: if they fail to load, the rest works as usual without them.
+  useEffect(() => {
+    let cancelled = false
+    const giveUp = setTimeout(() => setAwards((a) => a ?? []), AWARDS_WAIT_MS)
+    const loadAwards = async () => {
+      const list = await fetchGameAwards().catch(() => [])
+      if (!cancelled) setAwards(list)
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void loadAwards()
+    }
+    void loadAwards()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      cancelled = true
+      clearTimeout(giveUp)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
 
   const ranking = [...players].sort((a, b) => b.score - a.score || a.nickname.localeCompare(b.nickname))
   const top = ranking[0]?.score ?? 0
@@ -54,20 +82,27 @@ export function FinishedScreen({ room, players, userId, onLeft }: Props) {
           </span>
         </section>
 
-        <ol className="score-list" aria-label="Τελική κατάταξη">
-          {ranking.map((p, i) => (
-            // From 0 to the final score, after the crown and the name have landed.
-            <ScoreRow
-              key={p.id}
-              nickname={p.nickname}
-              score={p.score}
-              from={0}
-              rank={i + 1}
-              delayMs={700}
-              isMe={p.id === userId}
-            />
-          ))}
-        </ol>
+        {/* Both wait for the awards, so the ranking does not jump down when they arrive. */}
+        {awards !== null && (
+          <>
+            <AwardList awards={awards} />
+
+            <ol className="score-list" aria-label="Τελική κατάταξη">
+              {ranking.map((p, i) => (
+                // From 0 to the final score, after the crown and the name have landed.
+                <ScoreRow
+                  key={p.id}
+                  nickname={p.nickname}
+                  score={p.score}
+                  from={0}
+                  rank={i + 1}
+                  delayMs={700}
+                  isMe={p.id === userId}
+                />
+              ))}
+            </ol>
+          </>
+        )}
 
         {notice && (
           <p className="form-error" role="alert">

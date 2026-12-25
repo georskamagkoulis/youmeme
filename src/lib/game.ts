@@ -190,6 +190,28 @@ export async function fetchRoundResults(): Promise<RoundResult[]> {
   return data as RoundResult[]
 }
 
+/** One award of the final screen. The last five fields are only filled for best_entry. */
+export interface GameAward {
+  award: 'best_entry' | 'misunderstood'
+  nicknames: string[] // several = they share it
+  amount: number // best_entry: votes, misunderstood: rounds without a vote
+  entry_text: string | null // the caption, or the card's description
+  entry_image: string | null // null = the entry is a caption
+  situation: string | null // classic mode
+  meme_text: string | null // caption mode: the round's meme
+  meme_image: string | null
+}
+
+/** The awards, with their pictures already downloaded. The server only answers when the game is over. */
+export async function fetchGameAwards(): Promise<GameAward[]> {
+  const { data, error } = await supabase.rpc('game_awards')
+  if (error) throw error
+  const awards = data as GameAward[]
+  const files = awards.flatMap((a) => [a.entry_image, a.meme_image]).filter((f) => f !== null)
+  await preloadImages(files.map(memeImageUrl))
+  return awards
+}
+
 /** Host only: skip the rest of the results wait (next round, or finish after the last). */
 export async function nextRound(): Promise<void> {
   const { error } = await supabase.rpc('next_round')

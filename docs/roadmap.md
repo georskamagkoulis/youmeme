@@ -97,6 +97,10 @@ Last updated: 2026-12-25
   everyone gets the same meme, writes a caption (60s, 80 characters), then votes. Rules in
   CLAUDE.md. Screens: `CaptionScreen`, shared `PromptBox` on vote and results. SQL test:
   `supabase/tests/caption_mode.sql` (PASS). Tested on phones by the developer.
+- Awards on the final screen (024, 2026-12-25): "Η κάρτα / Η λεζάντα της βραδιάς" and
+  "Παρεξηγημένη ιδιοφυΐα" (`game_awards()`, `AwardList`). `submissions.votes_received` keeps each
+  entry's votes from the moment its round was scored, so a player who leaves changes nothing for
+  the others. SQL test: `supabase/tests/awards.sql` (PASS). Tested on phones by the developer.
 
 ## Next (in this order)
 1. **Playtest the caption mode with friends.** Fix one thing per commit afterwards.
