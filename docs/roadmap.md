@@ -1,6 +1,6 @@
 # YouMeme roadmap
 
-Last updated: 2026-12-18
+Last updated: 2026-12-25
 
 ## Done
 - Rooms, join with code, lobby with realtime player list (migrations 001-002)
@@ -79,6 +79,11 @@ Last updated: 2026-12-18
     the slow part was the laptop's network, not the server. Real server time not measured yet
     (Supabase Dashboard -> Reports -> Query Performance, or rerun from a stable connection).
   - Every run leaves anonymous users in `auth.users` (race 4, load 4 per room, smoke 1).
+- Timers follow the server's clock (022, 2026-12-18): each phone measures its offset with
+  `server_now()` (`src/lib/serverClock.ts`), so a phone with a wrong clock shows the right time.
+- Vitest is set up (`npm test`); first tests: `src/lib/serverClock.test.ts`.
+- The current situation is always shown, also on the results screen (2026-12-19): new screen
+  per round, and the room reloads when a timer ends in case a Realtime message was lost.
 
 ## Next (in this order)
 1. **First playtest with friends.** Note what is unclear, slow or not funny; fix one thing per
@@ -89,9 +94,8 @@ Last updated: 2026-12-18
 ## Offered, not chosen yet
 - Splash only on the first open (not on every refresh).
 - A sharper logo (now 320px; needs a ~960px source from the developer).
-- Vitest setup with prediction / fill-in exercises for the developer (CLAUDE.md asks for
-  Vitest on pure logic; not set up yet).
-- Remove the unused `already_in_game` error message.
+- More Vitest tests, as prediction / fill-in exercises for the developer (only the server clock
+  is covered; scoring, ties and phases are covered by the SQL tests).
 - Later security hardening: Supabase Auth CAPTCHA + anonymous sign-in rate limit, a cleanup
   job for abandoned rooms and old anonymous users (room code brute force / table growth);
   a private Realtime channel per room.
